@@ -11,6 +11,7 @@ import { useTaskStore } from '@/stores/taskStore'
 import { useHabitStore } from '@/stores/habitStore'
 import { useUserStore } from '@/stores/userStore'
 import { useEventStore } from '@/stores/eventStore'
+import { usePlanStore } from '@/stores/planStore'
 import { useUIStore } from '@/stores/uiStore'
 import { useGlobalTimer } from '@/hooks/useGlobalTimer'
 import { useGlobalSpotifyPlayer } from '@/hooks/useGlobalSpotifyPlayer'
@@ -34,6 +35,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const fetchProfile = useUserStore((s) => s.fetchProfile)
   const fetchStreak = useUserStore((s) => s.fetchStreak)
   const fetchEvents = useEventStore((s) => s.fetchEvents)
+  const fetchPlan = usePlanStore((s) => s.fetchPlan)
+  const fetchPlanIfStale = usePlanStore((s) => s.fetchPlanIfStale)
 
   useGlobalTimer()
   useGlobalSpotifyPlayer()
@@ -43,11 +46,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   // being left open overnight so yesterday's data doesn't bleed into a new day.
   useEffect(() => {
     const handleVisible = () => {
-      if (document.visibilityState === 'visible') fetchTodayCompletions()
+      if (document.visibilityState === 'visible') {
+        fetchTodayCompletions()
+        fetchPlanIfStale()
+      }
     }
     document.addEventListener('visibilitychange', handleVisible)
     return () => document.removeEventListener('visibilitychange', handleVisible)
-  }, [fetchTodayCompletions])
+  }, [fetchTodayCompletions, fetchPlanIfStale])
 
   useEffect(() => {
     Promise.all([
@@ -57,6 +63,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       fetchProfile(),
       fetchStreak(),
       fetchEvents(),
+      fetchPlan(),
     ])
 
     // Track session start once per day
@@ -77,7 +84,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         Analytics.returnedAfterReminder()
       }
     })
-  }, [fetchTasks, fetchHabits, fetchTodayCompletions, fetchProfile, fetchStreak, fetchEvents])
+  }, [fetchTasks, fetchHabits, fetchTodayCompletions, fetchProfile, fetchStreak, fetchEvents, fetchPlan])
 
   return (
     <div className="min-h-screen bg-background flex">

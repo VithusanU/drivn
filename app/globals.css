@@ -125,6 +125,7 @@
   grid-template-columns: 1fr;
   grid-template-areas:
     'nudge'
+    'plan'
     'nba'
     'upcoming'
     'daycontext'
@@ -174,6 +175,7 @@
        paired against it can't independently render short or empty. */
     grid-template-areas:
       'nudge      nudge'
+      'plan       plan'
       'nba        upcoming'
       'daycontext stats'
       'todayfocus calendar'
@@ -184,6 +186,7 @@
 }
 
 .home-grid__nudge { grid-area: nudge; }
+.home-grid__plan { grid-area: plan; }
 .home-grid__nba { grid-area: nba; }
 .home-grid__upcoming { grid-area: upcoming; }
 .home-grid__daycontext { grid-area: daycontext; }

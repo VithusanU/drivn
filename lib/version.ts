@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.9.0'
+export const APP_VERSION = '0.10.0'
 
 export interface ChangelogEntry {
   version: string
@@ -7,6 +7,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '0.10.0',
+    date: 'Dec 2026',
+    changes: [
+      "Today's plan: a ring that fills as your commitments, habits and tasks get done",
+      'Daily commitments: pick up to three things that make today a win',
+      'Evening check-in: rate energy, focus and motivation, and mark each commitment',
+      'Weekly review: what you promised, what you kept, and your patterns',
+      'Plan next week from the review',
+    ],
+  },
   {
     version: '0.9.0',
     date: 'Jun 2026',

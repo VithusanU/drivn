@@ -368,3 +368,39 @@ export interface SessionStore {
   skipTask: (id: string) => void
   clearSkipped: () => void
 }
+
+// ─── Plan loop (commitments + evening check-in) ────────────────────────────
+
+export type CommitmentStatus = 'open' | 'done' | 'partial' | 'missed'
+
+export interface Commitment {
+  id: string
+  user_id: string
+  title: string
+  due_date: string          // local calendar date, YYYY-MM-DD
+  status: CommitmentStatus
+  reason: string | null
+  checked_in_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface DailyCheckin {
+  id: string
+  user_id: string
+  checkin_date: string      // local calendar date, YYYY-MM-DD
+  energy: number            // 1–5
+  focus: number             // 1–5
+  motivation: number        // 1–5
+  note: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface CheckinInput {
+  energy: number
+  focus: number
+  motivation: number
+  note?: string | null
+  outcomes: { id: string; status: Exclude<CommitmentStatus, 'open'>; reason?: string | null }[]
+}
