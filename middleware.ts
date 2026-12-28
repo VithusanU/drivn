@@ -1,7 +1,17 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+// Routes called by machines with no signed-in user. Each one checks its own
+// credential: the cron routes check CRON_SECRET, and the calendar feed checks
+// the signed token in its URL (/api/calendar/token checks the session itself).
+// Without this, Vercel Cron and calendar apps were redirected to /login.
+const machineRoutes = ['/api/cron/', '/api/calendar/']
+
 export async function middleware(request: NextRequest) {
+  if (machineRoutes.some((route) => request.nextUrl.pathname.startsWith(route))) {
+    return NextResponse.next()
+  }
+
   let response = NextResponse.next({
     request: { headers: request.headers },
   })
