@@ -40,7 +40,27 @@ async function pushTo(sub: { endpoint: string; p256dh: string; auth: string }, p
   )
 }
 
-Deno.serve(async () => {
+// Only the scheduled pg_cron job may run this function. It calls with the
+// service-role key as its bearer token (see migration 014). Supabase's public
+// anon key also passes the gateway's JWT check, so without this check anyone
+// holding the app's public key could trigger reminders and read the reply.
+// An optional REMINDERS_CRON_SECRET, sent as `x-cron-secret`, is accepted too.
+function isAuthorized(req: Request): boolean {
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+  const cronSecret = Deno.env.get('REMINDERS_CRON_SECRET') ?? ''
+  const auth = req.headers.get('authorization') ?? ''
+  if (serviceKey && auth === `Bearer ${serviceKey}`) return true
+  if (cronSecret && req.headers.get('x-cron-secret') === cronSecret) return true
+  return false
+}
+
+Deno.serve(async (req: Request) => {
+  if (!isAuthorized(req)) {
+    return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json' },
+    })
+  }
   try {
     await ensureWebpush()
     if (webpushInitError) {
@@ -53,12 +73,20 @@ Deno.serve(async () => {
   } catch (err) {
     // Surface the real error in the response so we can diagnose the
     // WORKER_ERROR 500s without needing dashboard log access.
+    console.error('[send-reminders]', err)
     return new Response(
-      JSON.stringify({ error: String(err), stack: (err as Error)?.stack ?? null }),
+      JSON.stringify({ error: String(err) }),
       { status: 200, headers: { 'Content-Type': 'application/json' } },
     )
   }
 })
+
+// Per-send details stay in the function logs (visible in the Supabase
+// dashboard) instead of the HTTP reply.
+function logDebug(debug: Record<string, unknown>) {
+  const hasAny = Object.values(debug).some((v) => Array.isArray(v) && v.length > 0)
+  if (hasAny) console.log('[send-reminders] delivery details', JSON.stringify(debug))
+}
 
 async function handle(): Promise<Response> {
   const supabase = createClient(
@@ -385,14 +413,16 @@ async function handle(): Promise<Response> {
   const { data: profiles, error } = await profileQuery
 
   if (error || !profiles?.length) {
-    return new Response(JSON.stringify({ sent: 0, alarmsSent, alarmDebug, eventAlarmsSent, eventAlarmDebug, leadRemindersSent, leadReminderDebug, window: `${windowStart}–${windowEnd}` }), { status: 200 })
+    logDebug({ alarmDebug, eventAlarmDebug, leadReminderDebug })
+    return new Response(JSON.stringify({ sent: 0, alarmsSent, eventAlarmsSent, leadRemindersSent, window: `${windowStart}–${windowEnd}` }), { status: 200 })
   }
 
   // Dedup: skip users already reminded today
   const eligibleProfiles = profiles.filter((p: any) => p.last_reminded_at?.slice(0, 10) !== today)
 
   if (!eligibleProfiles.length) {
-    return new Response(JSON.stringify({ sent: 0, alarmsSent, alarmDebug, eventAlarmsSent, eventAlarmDebug, leadRemindersSent, leadReminderDebug, note: 'all already reminded today' }), { status: 200 })
+    logDebug({ alarmDebug, eventAlarmDebug, leadReminderDebug })
+    return new Response(JSON.stringify({ sent: 0, alarmsSent, eventAlarmsSent, leadRemindersSent, note: 'all already reminded today' }), { status: 200 })
   }
 
   const eligibleUserIds = eligibleProfiles.map((p: any) => p.id)
@@ -441,5 +471,6 @@ async function handle(): Promise<Response> {
     .update({ last_reminded_at: now.toISOString() })
     .in('id', eligibleUserIds)
 
-  return new Response(JSON.stringify({ sent, alarmsSent, alarmDebug, eventAlarmsSent, eventAlarmDebug, leadRemindersSent, leadReminderDebug, window: `${windowStart}–${windowEnd}` }), { status: 200 })
+  logDebug({ alarmDebug, eventAlarmDebug, leadReminderDebug })
+  return new Response(JSON.stringify({ sent, alarmsSent, eventAlarmsSent, leadRemindersSent, window: `${windowStart}–${windowEnd}` }), { status: 200 })
 }

@@ -5,7 +5,8 @@ import { sendPush, type PushSub } from '@/lib/webpush'
 // Vercel injects Authorization: Bearer <CRON_SECRET> on cron requests.
 function authorized(req: Request): boolean {
   const secret = process.env.CRON_SECRET
-  if (!secret) return true // no secret — allow (local dev)
+  // No secret configured: allow only in local development, never in production.
+  if (!secret) return process.env.NODE_ENV !== 'production'
   return req.headers.get('authorization') === `Bearer ${secret}`
 }
 
