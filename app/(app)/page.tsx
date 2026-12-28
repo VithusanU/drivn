@@ -19,6 +19,7 @@ import MotivationalQuote from '@/components/dashboard/MotivationalQuote'
 import UpcomingEvents from '@/components/dashboard/UpcomingEvents'
 import MiniCalendar from '@/components/dashboard/MiniCalendar'
 import StatsPanel from '@/components/dashboard/StatsPanel'
+import TodayPlan from '@/components/plan/TodayPlan'
 
 const PROFILE_NUDGE_KEY = 'drivn_profile_nudge_dismissed'
 
@@ -74,6 +75,11 @@ export default function HomePage() {
             </button>
           </div>
         )}
+
+        {/* Today's plan: completion ring, today's commitments, evening check-in */}
+        <div className="home-grid__plan">
+          <TodayPlan />
+        </div>
 
         {/* Core: Next Best Action — anchors the left "do stuff" spine on desktop */}
         <div className="home-grid__nba">

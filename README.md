@@ -17,6 +17,7 @@ Most productivity apps help you plan. Drivn helps you *start*. Instead of showin
 - **Habit streaks** — essential vs. nice-to-have habits tracked daily
 - **Focus sessions** — distraction-free timer tied to a specific task (keeps running in the background, fires a notification and chime on completion)
 - **Momentum tracking** — daily streak and completion calendar
+- **Today's plan** — a completion ring for the day, up to three daily commitments, a 30-second evening check-in, and a weekly review
 - **Push notifications** — daily reminders via Web Push API (PWA required)
 - **Onboarding flow** — interactive first-run that captures your first task and marks it done before you leave
 
@@ -77,6 +78,13 @@ The mic button only appears in browsers that support the Web Speech API (Chrome,
 - Three tracking modes: Simple toggle, Muscle groups (body sections), Amount (e.g. water intake in ml)
 - Streaks per habit and accumulation logic for amount-type habits
 - Scrollable strip on home screen, full management on the Habits tab
+
+### Today's plan (daily loop)
+- **Ring** — fills from today's commitments (kept = 1, partly = ½), essential habits, and tasks for today. Worked out from the data each time, never stored.
+- **Commitments** — "Today I will…", up to three suggested. Each is checked in at the end of its day as done, partly, or missed, with an optional reason.
+- **Evening check-in** — rate energy, focus and motivation (1–5) and mark each open commitment. Prompted from your schedule finish time (never before 4 PM).
+- **Weekly review** (`/review`) — commitments kept, evenings checked in, tasks done, a daily energy/focus/motivation chart, simple patterns, and planning next week.
+- Needs migration `025_plan_loop.sql`. Until it runs, commitments and check-ins are kept in the browser's local storage so the screens still work.
 
 ### Streaks & momentum
 - Daily streak increments when at least one task is completed

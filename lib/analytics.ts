@@ -47,6 +47,16 @@ export const Analytics = {
   streakBroken: (previousStreak: number) =>
     trackEvent('streak_broken', { previous_streak: previousStreak }),
 
+  // ── Plan loop ───────────────────────────────────────────────────────────────
+  commitmentCreated: (when: 'today' | 'later') =>
+    trackEvent('commitment_created', { when }),
+
+  checkinCompleted: (commitmentsReviewed: number) =>
+    trackEvent('checkin_completed', { commitments_reviewed: commitmentsReviewed }),
+
+  weeklyReviewViewed: (weekOffset: number) =>
+    trackEvent('weekly_review_viewed', { week_offset: weekOffset }),
+
   // ── Technical ───────────────────────────────────────────────────────────────
   spotifyRequestFailed: (reason: string) =>
     trackEvent('spotify_request_failed', { reason }),
