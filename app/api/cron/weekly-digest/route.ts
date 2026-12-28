@@ -4,7 +4,8 @@ import { sendPush, type PushSub } from '@/lib/webpush'
 
 function authorized(req: Request): boolean {
   const secret = process.env.CRON_SECRET
-  if (!secret) return true
+  // No secret configured: allow only in local development, never in production.
+  if (!secret) return process.env.NODE_ENV !== 'production'
   return req.headers.get('authorization') === `Bearer ${secret}`
 }
 
