@@ -36,6 +36,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const fetchStreak = useUserStore((s) => s.fetchStreak)
   const fetchEvents = useEventStore((s) => s.fetchEvents)
   const fetchPlan = usePlanStore((s) => s.fetchPlan)
+  const fetchPlanIfStale = usePlanStore((s) => s.fetchPlanIfStale)
 
   useGlobalTimer()
   useGlobalSpotifyPlayer()
@@ -47,12 +48,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     const handleVisible = () => {
       if (document.visibilityState === 'visible') {
         fetchTodayCompletions()
-        fetchPlan()
+        fetchPlanIfStale()
       }
     }
     document.addEventListener('visibilitychange', handleVisible)
     return () => document.removeEventListener('visibilitychange', handleVisible)
-  }, [fetchTodayCompletions, fetchPlan])
+  }, [fetchTodayCompletions, fetchPlanIfStale])
 
   useEffect(() => {
     Promise.all([

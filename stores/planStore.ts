@@ -19,6 +19,9 @@ import type { CheckinInput, Commitment, DailyCheckin } from '@/types'
 const LOCAL_KEY_PREFIX = 'drivn:plan:'
 const FETCH_BACK_DAYS = 14
 const FETCH_AHEAD_DAYS = 14
+// Re-fetching on every tab focus adds database reads for little gain, so a
+// refocus only re-fetches once the data is this old (or a new day started).
+const STALE_AFTER_MS = 5 * 60 * 1000
 
 interface LocalPlanData {
   commitments: Commitment[]
@@ -75,8 +78,12 @@ interface PlanStore {
   tasksCompletedToday: number
   localMode: boolean
   hasFetched: boolean
+  lastFetchedAt: number
+  lastFetchedDay: string | null
 
   fetchPlan: () => Promise<void>
+  /** Re-fetch only when the data is older than a few minutes or the day changed. */
+  fetchPlanIfStale: () => Promise<void>
   refreshTasksCompletedToday: () => Promise<void>
   addCommitment: (title: string, dueDate?: string) => Promise<Commitment | null>
   removeCommitment: (id: string) => Promise<void>
@@ -111,6 +118,14 @@ export const usePlanStore = create<PlanStore>((set, get) => ({
   tasksCompletedToday: 0,
   localMode: false,
   hasFetched: false,
+  lastFetchedAt: 0,
+  lastFetchedDay: null,
+
+  fetchPlanIfStale: async () => {
+    const { lastFetchedAt, lastFetchedDay } = get()
+    if (Date.now() - lastFetchedAt < STALE_AFTER_MS && lastFetchedDay === getTodayISO()) return
+    await get().fetchPlan()
+  },
 
   fetchPlan: async () => {
     const supabase = createClient()
@@ -135,6 +150,8 @@ export const usePlanStore = create<PlanStore>((set, get) => ({
         checkins: local.checkins,
         tasksCompletedToday: tasksDone,
         hasFetched: true,
+        lastFetchedAt: Date.now(),
+        lastFetchedDay: getTodayISO(),
       })
       return
     }
@@ -146,6 +163,8 @@ export const usePlanStore = create<PlanStore>((set, get) => ({
       checkins: (kRes.data ?? []) as DailyCheckin[],
       tasksCompletedToday: tasksDone,
       hasFetched: true,
+      lastFetchedAt: Date.now(),
+      lastFetchedDay: getTodayISO(),
     })
   },
 
