@@ -20,6 +20,7 @@ import UpcomingEvents from '@/components/dashboard/UpcomingEvents'
 import MiniCalendar from '@/components/dashboard/MiniCalendar'
 import StatsPanel from '@/components/dashboard/StatsPanel'
 import TodayPlan from '@/components/plan/TodayPlan'
+import SectionTiles from '@/components/sections/SectionTiles'
 
 const PROFILE_NUDGE_KEY = 'drivn_profile_nudge_dismissed'
 
@@ -79,6 +80,11 @@ export default function HomePage() {
         {/* Today's plan: completion ring, today's commitments, evening check-in */}
         <div className="home-grid__plan">
           <TodayPlan />
+        </div>
+
+        {/* Drivn's sections: Plan live, the rest coming soon */}
+        <div className="home-grid__sections empty:hidden">
+          <SectionTiles />
         </div>
 
         {/* Core: Next Best Action — anchors the left "do stuff" spine on desktop */}
