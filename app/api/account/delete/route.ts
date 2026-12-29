@@ -7,7 +7,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 // auth user removes their tasks, habits, plan, push subscriptions, friends
 // and the rest. Required by the App Store (5.1.1(v)) and by PIPEDA.
 export async function POST(req: Request) {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
