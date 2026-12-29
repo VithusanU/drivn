@@ -61,10 +61,18 @@ export default function PrivacyPage() {
         <li>Ask for a copy of your data, or a correction, by email.</li>
       </ul>
 
-      <H>Money and health sections</H>
+      <H>Money</H>
       <p className="mt-2">
-        Money, Body and Food are coming later. Before they collect anything, Drivn will ask for your separate
-        consent, and this page will be updated first.
+        Money is off until you turn it on and agree to what it stores: the purchases, amounts, merchants, categories,
+        budgets, income and statement files you add. Drivn never connects to your bank. Apple Pay purchases arrive
+        from a Shortcut on your iPhone using a private key that only lets it add purchases. Money data is never sent
+        to analytics or AI services, and friends never see it. You can delete all of it from the Money page.
+      </p>
+
+      <H>Health sections</H>
+      <p className="mt-2">
+        Body and Food are coming later. Before they collect anything, Drivn will ask for your separate consent, and
+        this page will be updated first.
       </p>
 
       <H>Security and breaches</H>

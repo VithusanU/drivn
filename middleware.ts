@@ -3,9 +3,10 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 // Routes called by machines with no signed-in user. Each one checks its own
 // credential: the cron routes check CRON_SECRET, and the calendar feed checks
-// the signed token in its URL (/api/calendar/token checks the session itself).
+// the signed token in its URL (/api/calendar/token checks the session itself),
+// and Money's Apple Pay capture checks the key the iPhone Shortcut sends.
 // Without this, Vercel Cron and calendar apps were redirected to /login.
-const machineRoutes = ['/api/cron/', '/api/calendar/']
+const machineRoutes = ['/api/cron/', '/api/calendar/', '/api/money/capture']
 
 export async function middleware(request: NextRequest) {
   if (machineRoutes.some((route) => request.nextUrl.pathname.startsWith(route))) {
