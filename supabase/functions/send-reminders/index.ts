@@ -51,7 +51,17 @@ function isAuthorized(req: Request): boolean {
   const auth = req.headers.get('authorization') ?? ''
   if (serviceKey && auth === `Bearer ${serviceKey}`) return true
   if (cronSecret && req.headers.get('x-cron-secret') === cronSecret) return true
-  return false
+  // The gateway has already checked the token's signature (Verify JWT is on),
+  // so a token whose role is service_role came from this project's own
+  // service key, even if it isn't the exact string set in this function.
+  try {
+    const token = auth.replace(/^Bearer\s+/i, '')
+    const part = token.split('.')[1] ?? ''
+    const json = atob(part.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(part.length / 4) * 4, '='))
+    return JSON.parse(json)?.role === 'service_role'
+  } catch {
+    return false
+  }
 }
 
 Deno.serve(async (req: Request) => {

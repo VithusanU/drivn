@@ -57,7 +57,7 @@ export default function AdminPage() {
       return
     }
     setAuthorized(true)
-    await Promise.all([fetchRequests(), fetchMetrics(), fetchBetaRequests()])
+    await Promise.all([fetchRequests(), fetchMetrics()])
     setLoading(false)
   }
 
@@ -80,60 +80,40 @@ export default function AdminPage() {
     })
   }
 
+  // Spotify and beta requests come from /api/admin, which checks the
+  // owner's account on the server.
   const fetchRequests = async () => {
-    const supabase = createClient()
-    const { data } = await supabase
-      .from('spotify_requests')
-      .select('*')
-      .order('created_at', { ascending: false })
-    setRequests((data as SpotifyRequest[]) ?? [])
-  }
-
-  const fetchBetaRequests = async () => {
-    const supabase = createClient()
-    const { data } = await supabase
-      .from('beta_requests')
-      .select('*')
-      .order('requested_at', { ascending: false })
-    setBetaRequests((data as BetaRequest[]) ?? [])
+    const res = await fetch('/api/admin')
+    if (!res.ok) return
+    const data = await res.json()
+    setRequests((data.spotify as SpotifyRequest[]) ?? [])
+    setBetaRequests((data.beta as BetaRequest[]) ?? [])
   }
 
   const updateStatus = async (id: string, status: 'approved' | 'denied') => {
     setUpdating(id)
-    const supabase = createClient()
-    await supabase.from('spotify_requests').update({ status }).eq('id', id)
-    setRequests((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)))
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'spotify', id, status }),
+    })
+    if (res.ok) setRequests((prev) => prev.map((r) => (r.id === id ? { ...r, status } : r)))
     setUpdating(null)
   }
 
   const updateBetaStatus = async (request: BetaRequest, status: 'approved' | 'denied') => {
     setUpdatingBeta(request.id)
-    const supabase = createClient()
-    const now = new Date().toISOString()
-
-    // Update beta_requests row
-    await supabase
-      .from('beta_requests')
-      .update({ status, reviewed_at: now })
-      .eq('id', request.id)
-
-    // If approved, grant beta_access on user_profiles
-    if (status === 'approved') {
-      await supabase
-        .from('user_profiles')
-        .update({ beta_access: true })
-        .eq('id', request.user_id)
-    } else {
-      // If denied, revoke (in case re-reviewed)
-      await supabase
-        .from('user_profiles')
-        .update({ beta_access: false })
-        .eq('id', request.user_id)
+    const res = await fetch('/api/admin', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind: 'beta', id: request.id, status }),
+    })
+    if (res.ok) {
+      const { reviewed_at } = await res.json()
+      setBetaRequests((prev) =>
+        prev.map((r) => (r.id === request.id ? { ...r, status, reviewed_at } : r))
+      )
     }
-
-    setBetaRequests((prev) =>
-      prev.map((r) => (r.id === request.id ? { ...r, status, reviewed_at: now } : r))
-    )
     setUpdatingBeta(null)
   }
 

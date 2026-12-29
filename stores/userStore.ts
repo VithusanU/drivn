@@ -3,6 +3,7 @@
 import { create } from 'zustand'
 import { createClient } from '@/lib/supabase/client'
 import { saveAccount } from '@/lib/savedAccounts'
+import { toggleSectionList } from '@/lib/sections'
 import type { UserStore, UserProfile, UserStreak, ScheduleBlockedDate } from '@/types'
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'vithusan.business@gmail.com'
@@ -163,6 +164,26 @@ export const useUserStore = create<UserStore>((set, get) => ({
     }))
 
     await supabase.from('user_profiles').update(settings).eq('id', user.id)
+  },
+
+  toggleSection: async (id) => {
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+
+    const before = get().profile?.enabled_sections
+    const next = toggleSectionList(before, id)
+    set((state) => ({
+      profile: state.profile ? { ...state.profile, enabled_sections: next } : null,
+    }))
+
+    const { error } = await supabase.from('user_profiles').update({ enabled_sections: next }).eq('id', user.id)
+    // Column missing (migration 026 not run yet): keep the change for this visit only.
+    if (error && error.code !== '42703' && error.code !== 'PGRST204') {
+      set((state) => ({
+        profile: state.profile ? { ...state.profile, enabled_sections: before } : null,
+      }))
+    }
   },
 
   fetchBlockedDates: async () => {

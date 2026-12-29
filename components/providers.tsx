@@ -12,6 +12,10 @@ function PostHogInit({ children }: { children: React.ReactNode }) {
       capture_pageview: true,
       capture_pageleave: true,
       person_profiles: 'identified_only',
+      // Never send what's written on the page (task titles, notes, amounts)
+      // with clicks; only the event itself.
+      mask_all_text: true,
+      mask_all_element_attributes: true,
     })
   }, [])
 
