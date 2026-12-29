@@ -57,6 +57,9 @@ export const Analytics = {
   weeklyReviewViewed: (weekOffset: number) =>
     trackEvent('weekly_review_viewed', { week_offset: weekOffset }),
 
+  recapShared: (how: 'share' | 'download') =>
+    trackEvent('weekly_recap_shared', { how }),
+
   // ── Technical ───────────────────────────────────────────────────────────────
   spotifyRequestFailed: (reason: string) =>
     trackEvent('spotify_request_failed', { reason }),

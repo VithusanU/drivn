@@ -13,6 +13,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     changes: [
       'Your sections on Home: Plan today, with Money, Body, Food and Vision coming soon',
       'Choose which sections show, in Profile',
+      'Share my week: a picture of your week’s numbers to post or send',
       'Delete your account and all its data from Profile',
       'A plain privacy policy',
       'Tighter privacy: other people can no longer see your profile details',
