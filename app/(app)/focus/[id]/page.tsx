@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef } from 'react'
+import { use, useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { ArrowLeft, Pencil } from 'lucide-react'
@@ -18,7 +18,7 @@ import TaskEditSheet from '@/components/tasks/TaskEditSheet'
 import type { HabitWithStreak, Task } from '@/types'
 
 interface FocusModePageProps {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
 // Simple word-overlap fuzzy match for task <-> habit
@@ -29,6 +29,7 @@ function habitMatchesTask(habitTitle: string, taskTitle: string): boolean {
 }
 
 export default function FocusModePage({ params }: FocusModePageProps) {
+  const { id: taskId } = use(params)
   const router = useRouter()
   const tasks = useTaskStore((s) => s.tasks)
   const completeTask = useTaskStore((s) => s.completeTask)
@@ -55,7 +56,7 @@ export default function FocusModePage({ params }: FocusModePageProps) {
   const sessionStartRef = useRef<Date>(new Date())
   // Tracks whether the session has been finalized (completed or saved on unmount)
   const sessionFinalizedRef = useRef(false)
-  const task = tasks.find((t) => t.id === params.id)
+  const task = tasks.find((t) => t.id === taskId)
 
   useEffect(() => {
     if (!task) return
@@ -80,7 +81,7 @@ export default function FocusModePage({ params }: FocusModePageProps) {
           started_at: sessionStartRef.current.toISOString(),
           ended_at: endedAt.toISOString(),
           minutes_logged: minutesLogged,
-        }).then().catch(() => {})
+        }).then(undefined, () => {})
       }).catch(() => {})
     }
   }, [task?.id]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -166,7 +167,7 @@ export default function FocusModePage({ params }: FocusModePageProps) {
           user_id: user.id,
           type: 'streak_milestone',
           streak_count: streakCount,
-        }).then().catch(() => {})
+        }).then(undefined, () => {})
       }).catch(() => {})
     }
 

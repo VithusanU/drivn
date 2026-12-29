@@ -66,9 +66,10 @@ function generateICS(events: any[], calName: string): string {
 
 export async function GET(
   _req: NextRequest,
-  { params }: { params: { token: string } }
+  { params }: { params: Promise<{ token: string }> }
 ) {
-  const userId = verifyCalendarToken(params.token)
+  const { token } = await params
+  const userId = verifyCalendarToken(token)
   if (!userId) {
     return new NextResponse('Invalid or expired calendar token.', { status: 401 })
   }
