@@ -1,5 +1,6 @@
 'use client'
 
+import { aiAccess, AI_TRIAL_DAYS } from '@/lib/ai/access'
 import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Link from 'next/link'
@@ -21,8 +22,6 @@ const EVENT_CATEGORY_EMOJI: Record<string, string> = {
   health: '💊',
   other: '📌',
 }
-
-const AI_TRIAL_DAYS = 7
 
 function formatBlockTime(time: string): string {
   const [h, m] = time.split(':').map(Number)
@@ -80,12 +79,8 @@ export default function SchedulePage() {
   const [viewMode, setViewMode] = useState<'today' | 'week'>('today')
   const [completingIds, setCompletingIds] = useState<Set<string>>(new Set())
 
-  const hasBetaAccess = profile?.beta_access === true
-  const hasOwnKey = !!profile?.anthropic_key_masked
-  const isInTrial = profile?.created_at
-    ? (Date.now() - new Date(profile.created_at).getTime()) < AI_TRIAL_DAYS * 24 * 60 * 60 * 1000
-    : false
-  const canUseAI = hasBetaAccess || hasOwnKey || isInTrial
+  const ai = aiAccess(profile, process.env.NEXT_PUBLIC_ADMIN_EMAIL ?? 'vithusan.business@gmail.com')
+  const canUseAI = ai.canUse
 
   useEffect(() => {
     fetchProfile()
@@ -212,10 +207,12 @@ export default function SchedulePage() {
           <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
             <Lock className="w-4 h-4 text-primary" />
           </div>
-          <p className="text-sm font-medium text-foreground mb-1">Schedule is an AI feature</p>
+          <p className="text-sm font-medium text-foreground mb-1">AI day planning is in private beta</p>
           <p className="text-[13px] text-muted-foreground max-w-[280px] mx-auto leading-relaxed mb-4">
-            Your free trial has ended. Add your own Anthropic API key in Profile to unlock AI-powered
-            day planning, or request beta access.
+            {ai.trialDaysLeft === 0 && profile?.created_at && AI_TRIAL_DAYS > 0
+              ? 'Your free trial has ended. '
+              : ''}
+            Ask for access in Profile, or add your own free OpenRouter key there to use it right away.
           </p>
           <Link
             href="/profile"

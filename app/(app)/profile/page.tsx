@@ -1,5 +1,6 @@
 'use client'
 
+import { aiAccess } from '@/lib/ai/access'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTheme } from 'next-themes'
@@ -66,12 +67,10 @@ export default function ProfilePage() {
 
   const hasBetaAccess = profile?.beta_access === true
   const hasOwnKey = !!profile?.anthropic_key_masked
-  const AI_TRIAL_DAYS = 7
-  const trialDaysLeft = profile?.created_at
-    ? Math.max(0, AI_TRIAL_DAYS - Math.floor((Date.now() - new Date(profile.created_at).getTime()) / 86400000))
-    : 0
-  const isInTrial = trialDaysLeft > 0
-  const canUseAI = hasBetaAccess || hasOwnKey || isInTrial
+  const ai = aiAccess(profile, process.env.NEXT_PUBLIC_ADMIN_EMAIL ?? 'vithusan.business@gmail.com')
+  const trialDaysLeft = ai.trialDaysLeft
+  const isInTrial = ai.reason === 'trial'
+  const canUseAI = ai.canUse
 
   // BYOK state
   const [keyInput, setKeyInput] = useState('')

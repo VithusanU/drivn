@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, Heart, User, ShieldCheck, BarChart2, Users, CalendarClock, ClipboardCheck, Wallet, MoreHorizontal, X } from 'lucide-react'
+import { Home, Heart, User, ShieldCheck, Users, CalendarClock, ClipboardCheck, Wallet, MoreHorizontal, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { APP_VERSION } from '@/lib/version'
 import { enabledSections } from '@/lib/sections'
@@ -52,7 +52,6 @@ export default function BottomNav() {
   const more: NavItem[] = [
     { href: '/schedule', label: 'Schedule', icon: CalendarClock },
     { href: '/friends', label: 'Friends', icon: Users },
-    { href: '/summary', label: 'Summary', icon: BarChart2 },
     { href: '/profile', label: 'Profile', icon: User },
     ...(profile?.email === ADMIN_EMAIL ? [{ href: '/admin', label: 'Admin', icon: ShieldCheck }] : []),
   ]

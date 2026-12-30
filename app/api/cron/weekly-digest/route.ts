@@ -94,7 +94,7 @@ export async function GET(req: Request) {
       await sendPush([pushSub], {
         title: '📊 Your weekly recap',
         body,
-        url: '/summary',
+        url: '/review',
       })
       sent++
     })

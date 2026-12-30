@@ -1,9 +1,7 @@
-import Groq from 'groq-sdk'
 import { createClient } from '@/lib/supabase/server'
-import { decrypt } from '@/lib/encryption'
+import { resolveAI, chat, AI_PROFILE_COLUMNS } from '@/lib/ai/server'
 import type { Task, CalendarEvent, ScheduleBlock } from '@/types'
 
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'vithusan.business@gmail.com'
 
 // Add minutes to an "HH:MM" time string, clamped to the same day (23:59 max).
 function addMinutes(time: string, minutes: number): string {
@@ -22,29 +20,15 @@ export async function POST(req: Request) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  // ── Resolve API key ─────────────────────────────────────────────────────────
+  // ── Who pays for this call: own key, beta, or the free trial ─────────────
   const { data: profile } = await supabase
     .from('user_profiles')
-    .select('beta_access, email, anthropic_key_encrypted')
+    .select(AI_PROFILE_COLUMNS)
     .eq('id', user.id)
     .single()
 
-  let apiKey: string
-
-  if (profile?.anthropic_key_encrypted) {
-    try {
-      apiKey = decrypt(profile.anthropic_key_encrypted)
-    } catch {
-      return Response.json({ error: 'Failed to decrypt API key' }, { status: 500 })
-    }
-  } else if (profile?.beta_access || profile?.email === ADMIN_EMAIL) {
-    if (!process.env.GROQ_API_KEY) {
-      return Response.json({ error: 'Server API key not configured' }, { status: 500 })
-    }
-    apiKey = process.env.GROQ_API_KEY
-  } else {
-    return Response.json({ error: 'Beta access or own API key required' }, { status: 403 })
-  }
+  const access = resolveAI(profile)
+  if ('error' in access) return Response.json({ error: access.error }, { status: access.status })
 
   // ── Parse body ──────────────────────────────────────────────────────────────
   const { tasks, events, now, workEndTime, context } = (await req.json()) as {
@@ -106,17 +90,15 @@ Respond with ONLY valid JSON — no markdown, no explanation:
 
 Keep "notes" to at most 3 items, only for important callouts (e.g. a hard deadline pushed past finish time, or tasks that didn't fit).`
 
-  // ── Call Groq ───────────────────────────────────────────────────────────────
-  const groq = new Groq({ apiKey })
+  // ── Ask the model ────────────────────────────────────────
 
   let text: string
   try {
-    const response = await groq.chat.completions.create({
-      model: 'llama-3.3-70b-versatile',
+    text = await chat(access.client, {
+      kind: 'text',
       messages: [{ role: 'user', content: prompt }],
-      max_tokens: 1024,
+      maxTokens: 1024,
     })
-    text = (response.choices[0]?.message?.content ?? '').trim()
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : 'AI API error'
     return Response.json({ error: msg }, { status: 500 })
