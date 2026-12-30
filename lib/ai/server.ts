@@ -37,11 +37,27 @@ export function resolveAI(profile: AIProfileRow | null | undefined): { ok: true;
   return { ok: true, client: { provider: 'groq', apiKey: process.env.GROQ_API_KEY } }
 }
 
-// Same open model family on both services.
+// Groq shut down the Llama models Drivn used (llama-3.3-70b-versatile on
+// Aug 16, 2026; llama-4-scout on Jul 17, 2026) and points to Qwen as the
+// replacement. Text uses Qwen 3.6 27B with thinking off (fast, no hidden
+// reasoning tokens); images use Qwen 3.8 27B, Groq's vision model.
 const MODELS = {
-  text: { groq: 'llama-3.3-70b-versatile', openrouter: ['meta-llama/llama-3.3-70b-instruct:free', 'meta-llama/llama-3.3-70b-instruct'] },
-  vision: { groq: 'meta-llama/llama-4-scout-17b-16e-instruct', openrouter: ['meta-llama/llama-4-scout:free', 'meta-llama/llama-4-scout'] },
+  text: {
+    groq: 'qwen/qwen3.6-27b',
+    groqExtra: { reasoning_effort: 'none' },
+    openrouter: ['meta-llama/llama-3.3-70b-instruct:free', 'meta-llama/llama-3.3-70b-instruct', 'openai/gpt-oss-120b'],
+  },
+  vision: {
+    groq: 'qwen/qwen3.8-27b',
+    groqExtra: { reasoning_format: 'hidden' },
+    openrouter: ['meta-llama/llama-4-scout:free', 'meta-llama/llama-4-scout', 'qwen/qwen3.8-27b'],
+  },
 } as const
+
+/** Drop any <think>…</think> block a reasoning model leaves in its answer. */
+export function stripThinking(text: string): string {
+  return text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim()
+}
 
 type Message = { role: 'user' | 'system' | 'assistant'; content: unknown }
 
@@ -53,10 +69,13 @@ export async function chat(client: AIClient, opts: { kind: 'text' | 'vision'; me
       model: models.groq,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       messages: opts.messages as any,
-      max_tokens: opts.maxTokens,
+      // Room for a vision model that reasons before it answers.
+      max_tokens: opts.kind === 'vision' ? opts.maxTokens * 2 : opts.maxTokens,
       ...(opts.temperature !== undefined ? { temperature: opts.temperature } : {}),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ...(models.groqExtra as any),
     })
-    return (res.choices[0]?.message?.content ?? '').trim()
+    return stripThinking(res.choices[0]?.message?.content ?? '')
   }
   const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
@@ -76,5 +95,5 @@ export async function chat(client: AIClient, opts: { kind: 'text' | 'vision'; me
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const data: any = await res.json().catch(() => null)
   if (!res.ok) throw new Error(data?.error?.message ?? `OpenRouter error ${res.status}`)
-  return String(data?.choices?.[0]?.message?.content ?? '').trim()
+  return stripThinking(String(data?.choices?.[0]?.message?.content ?? ''))
 }
