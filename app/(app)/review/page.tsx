@@ -8,6 +8,8 @@ import { weekRange, summarizeWeek } from '@/lib/plan/week'
 import { usePlanStore, type PlanRangeData } from '@/stores/planStore'
 import { Analytics } from '@/lib/analytics'
 import ProgressRing from '@/components/plan/ProgressRing'
+import ShareRecap from '@/components/plan/ShareRecap'
+import { useUserStore } from '@/stores/userStore'
 import type { Commitment } from '@/types'
 
 function parseLocal(date: string): Date {
@@ -41,6 +43,7 @@ export default function ReviewPage() {
   const addCommitment = usePlanStore((s) => s.addCommitment)
   const removeCommitment = usePlanStore((s) => s.removeCommitment)
 
+  const streak = useUserStore((st) => st.streak?.current_streak ?? 0)
   const range = useMemo(() => weekRange(new Date(), offset), [offset])
   const nextWeek = useMemo(() => weekRange(new Date(), 1), [])
 
@@ -118,6 +121,11 @@ export default function ReviewPage() {
         <div className="h-40 rounded-3xl bg-card/40 border border-border/40 animate-pulse" />
       ) : (
         <>
+          {/* Share a picture of the week's numbers */}
+          <div className="flex justify-end -mb-3">
+            <ShareRecap range={range} summary={summary} streak={offset === 0 ? streak : 0} />
+          </div>
+
           {/* Headline numbers */}
           <section className="rounded-3xl p-5 bg-card/60 backdrop-blur-xl border border-border/60 shadow-[0_0_40px_-12px_hsl(var(--primary)/0.35)]">
             <div className="flex items-center gap-5">
