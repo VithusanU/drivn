@@ -4,7 +4,7 @@ import { useEffect } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, Heart, User, ShieldCheck, BarChart2, Users, ChevronLeft, ChevronRight, CalendarClock, ClipboardCheck, Wallet } from 'lucide-react'
+import { Home, Heart, User, ShieldCheck, Users, ChevronLeft, ChevronRight, CalendarClock, ClipboardCheck, Wallet } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { enabledSections } from '@/lib/sections'
 import ThemeToggle from './ThemeToggle'
@@ -16,7 +16,6 @@ const BASE_NAV = [
   { href: '/habits', label: 'Habits', icon: Heart },
   { href: '/schedule', label: 'Schedule', icon: CalendarClock },
   { href: '/friends', label: 'Friends', icon: Users },
-  { href: '/summary', label: 'Summary', icon: BarChart2 },
   { href: '/review', label: 'Review', icon: ClipboardCheck },
   { href: '/money', label: 'Money', icon: Wallet },
   { href: '/profile', label: 'Profile', icon: User },

@@ -1,5 +1,6 @@
 'use client'
 
+import { aiAccess } from '@/lib/ai/access'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { Zap, Sparkles } from 'lucide-react'
@@ -18,9 +19,7 @@ export default function QuickWins() {
 
   const betaModeEnabled = useUserStore((s) => s.betaModeEnabled)
   const profile = useUserStore((s) => s.profile)
-  const hasBetaAccess = profile?.beta_access === true
-  const hasOwnKey = !!profile?.anthropic_key_masked
-  const canUseAI = hasBetaAccess || hasOwnKey
+  const canUseAI = aiAccess(profile, process.env.NEXT_PUBLIC_ADMIN_EMAIL ?? 'vithusan.business@gmail.com').canUse
   const aiRecommendation = useAIStore((s) => s.recommendation)
 
   const isAIMode = betaModeEnabled && canUseAI

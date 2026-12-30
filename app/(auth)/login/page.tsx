@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import Image from 'next/image'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
 import { Analytics } from '@/lib/analytics'
@@ -246,7 +247,7 @@ export default function LoginPage() {
         </motion.div>
 
         <p className="text-xs text-muted-foreground/40 mt-8 text-center max-w-xs">
-          By continuing, you agree to our Terms of Service and Privacy Policy.
+          By continuing, you agree to the Terms of Service and Privacy policy.
         </p>
       </div>
     )
@@ -260,19 +261,32 @@ export default function LoginPage() {
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
-        className="mb-12 text-center"
+        className="mb-6 text-center"
       >
         <div className="flex items-center justify-center">
           <Image
             src="/logo.png"
             alt="Drivn"
-            width={180}
-            height={180}
+            width={150}
+            height={150}
             className="rounded-2xl dark:invert"
             priority
           />
         </div>
       </motion.div>
+
+      {/* What Drivn is, for anyone arriving cold */}
+      <section aria-label="What Drivn is" className="w-full max-w-sm mb-6 text-center">
+        <h1 className="text-[22px] font-semibold text-foreground leading-snug">Plan the day. Do it. Check you did.</h1>
+        <p className="mt-2 text-[13px] text-muted-foreground">
+          Drivn is a free planner that keeps you honest with yourself.
+        </p>
+        <ul className="mt-4 space-y-2 text-left text-[13px] text-foreground/85">
+          <li className="flex gap-2"><span className="text-drivn-green">●</span>Pick up to three things that would make today a win, then check in at night.</li>
+          <li className="flex gap-2"><span className="text-sky-400">●</span>Log purchases as you pay and see what&apos;s left of your budget.</li>
+          <li className="flex gap-2"><span className="text-amber-400">●</span>Habits, streaks and a weekly review, with friends who can cheer you on.</li>
+        </ul>
+      </section>
 
       {/* Auth card */}
       <motion.div
@@ -407,8 +421,10 @@ export default function LoginPage() {
         </AnimatePresence>
       </motion.div>
 
-      <p className="text-xs text-muted-foreground/40 mt-8 text-center max-w-xs">
-        By continuing, you agree to our Terms of Service and Privacy Policy.
+      <p className="text-xs text-muted-foreground mt-6 text-center max-w-xs">
+        By continuing, you agree to the{' '}
+        <Link href="/terms" className="underline underline-offset-2 hover:text-foreground">Terms of Service</Link> and{' '}
+        <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">Privacy policy</Link>.
       </p>
     </div>
   )

@@ -44,7 +44,7 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   // Public routes — accessible without auth
-  const publicRoutes = ['/login', '/auth/callback', '/privacy']
+  const publicRoutes = ['/login', '/auth/callback', '/privacy', '/terms']
   const isPublicRoute = publicRoutes.some((route) => pathname.startsWith(route))
 
   // Redirect unauthenticated users to login

@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.12.1'
+export const APP_VERSION = '0.12.2'
 
 export interface ChangelogEntry {
   version: string
@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '0.12.2',
+    date: 'Dec 2026',
+    changes: [
+      'The sign-in screen says what Drivn is, and links the new Terms page',
+      'Your own OpenRouter key now works for AI planning',
+      'Clear message instead of an error when AI isn’t open to you yet',
+      'Summary is now the Stats view inside Review',
+    ],
+  },
   {
     version: '0.12.1',
     date: 'Dec 2026',

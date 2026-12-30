@@ -8,6 +8,7 @@ import { weekRange, summarizeWeek } from '@/lib/plan/week'
 import { usePlanStore, type PlanRangeData } from '@/stores/planStore'
 import { Analytics } from '@/lib/analytics'
 import ProgressRing from '@/components/plan/ProgressRing'
+import StatsView from '@/components/review/StatsView'
 import ShareRecap from '@/components/plan/ShareRecap'
 import { useUserStore } from '@/stores/userStore'
 import { useMoneyStore } from '@/stores/moneyStore'
@@ -32,6 +33,15 @@ const BAR_COLORS = {
 } as const
 
 export default function ReviewPage() {
+  // "Weekly review" is the week's commitments; "Stats" is what used to be Summary.
+  const [view, setView] = useState<'week' | 'all'>('week')
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('view') === 'all') setView('all')
+  }, [])
+  const chooseView = (v: 'week' | 'all') => {
+    setView(v)
+    window.history.replaceState(null, '', v === 'all' ? '/review?view=all' : '/review')
+  }
   const [offset, setOffset] = useState(0)
   const [data, setData] = useState<PlanRangeData | null>(null)
   const [loading, setLoading] = useState(true)
@@ -93,10 +103,12 @@ export default function ReviewPage() {
       {/* Header */}
       <div className="flex items-end justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-medium text-foreground">Weekly review</h1>
-          <p className="text-[13px] text-muted-foreground mt-1">What you promised, what you did</p>
+          <h1 className="text-[22px] font-medium text-foreground">Review</h1>
+          <p className="text-[13px] text-muted-foreground mt-1">
+            {view === 'week' ? 'What you promised, what you did' : 'Your activity over time'}
+          </p>
         </div>
-        <div className="flex items-center gap-1">
+        <div className={cn('flex items-center gap-1', view !== 'week' && 'invisible')}>
           <button
             onClick={() => setOffset((o) => o - 1)}
             aria-label="Previous week"
@@ -118,142 +130,163 @@ export default function ReviewPage() {
         </div>
       </div>
 
-      {localMode && (
-        <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground/60">
-          <HardDrive className="w-3 h-3" />
-          Commitments and check-ins are saved on this device for now, until the database update is applied.
-        </p>
-      )}
+      <div className="flex rounded-xl border border-border bg-secondary p-0.5 gap-0.5 w-fit" role="tablist" aria-label="Review view">
+        {([['week', 'Weekly review'], ['all', 'Stats']] as const).map(([v, label]) => (
+          <button
+            key={v}
+            role="tab"
+            aria-selected={view === v}
+            onClick={() => chooseView(v)}
+            className={cn(
+              'px-3.5 py-1.5 rounded-lg text-[12px] font-medium transition-colors',
+              view === v ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
-      {loading || !summary || !hasFetched ? (
-        <div className="h-40 rounded-3xl bg-card/40 border border-border/40 animate-pulse" />
+      {view === 'all' ? (
+        <StatsView />
       ) : (
         <>
-          {/* Share a picture of the week's numbers */}
-          <div className="flex justify-end -mb-3">
-            <ShareRecap range={range} summary={summary} streak={offset === 0 ? streak : 0} />
-          </div>
-
-          {/* Headline numbers */}
-          <section className="rounded-3xl p-5 bg-card/60 backdrop-blur-xl border border-border/60 shadow-[0_0_40px_-12px_hsl(var(--primary)/0.35)]">
-            <div className="flex items-center gap-5">
-              <ProgressRing progress={summary.keptRate} size={104}>
-                <span className="text-[22px] font-semibold text-foreground leading-none tabular-nums">
-                  {summary.promised === 0 ? '–' : `${keptPct}%`}
-                </span>
-                <span className="text-[10px] text-muted-foreground mt-1">kept</span>
-              </ProgressRing>
-              <div className="grid grid-cols-1 gap-2 flex-1 min-w-0">
-                <p className="text-[13px] text-foreground">
-                  <span className="font-medium tabular-nums">{summary.kept % 1 === 0 ? summary.kept : summary.kept.toFixed(1)}</span>
-                  <span className="text-muted-foreground"> of {summary.promised} commitments kept</span>
-                </p>
-                <p className="text-[13px] text-foreground">
-                  <span className="font-medium tabular-nums">{summary.checkinDays}</span>
-                  <span className="text-muted-foreground"> of 7 evenings checked in</span>
-                </p>
-                <p className="text-[13px] text-foreground">
-                  <span className="font-medium tabular-nums">{summary.tasksDone}</span>
-                  <span className="text-muted-foreground"> {summary.tasksDone === 1 ? "task" : "tasks"} done</span>
-                </p>
-                {spent !== null && (
-                  <p className="text-[13px]">
-                    <span className="font-medium tabular-nums">{spent.toLocaleString('en-CA', { style: 'currency', currency: 'CAD' })}</span>
-                    <span className="text-muted-foreground"> spent</span>
-                  </p>
-                )}
-              </div>
-            </div>
-            <p className="text-[11px] text-muted-foreground/60 mt-3">{weekLabel}</p>
-          </section>
-
-          {/* Patterns */}
-          {(summary.lowestEnergy || summary.topReason || summary.averages.energy !== null) && (
-            <section className="space-y-2">
-              <p className="text-[10px] font-medium tracking-[0.12em] uppercase text-muted-foreground">Patterns</p>
-              <ul className="space-y-1.5">
-                {summary.averages.energy !== null && (
-                  <li className="text-[13px] text-foreground">
-                    Average energy {summary.averages.energy}, focus {summary.averages.focus}, motivation {summary.averages.motivation} out of 5.
-                  </li>
-                )}
-                {summary.lowestEnergy && summary.checkinDays > 1 && (
-                  <li className="text-[13px] text-foreground">
-                    Your lowest-energy day was {format(parseLocal(summary.lowestEnergy.date), 'EEEE')} ({summary.lowestEnergy.energy}/5).
-                  </li>
-                )}
-                {summary.topReason && (
-                  <li className="text-[13px] text-foreground">
-                    The most common thing in the way: “{summary.topReason.reason}”
-                    {summary.topReason.count > 1 ? ` (${summary.topReason.count} times)` : ''}.
-                  </li>
-                )}
-              </ul>
-            </section>
+          {localMode && (
+            <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground/60">
+              <HardDrive className="w-3 h-3" />
+              Commitments and check-ins are saved on this device for now, until the database update is applied.
+            </p>
           )}
 
-          {/* Daily chart */}
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-[10px] font-medium tracking-[0.12em] uppercase text-muted-foreground">Each evening</p>
-              <div className="flex items-center gap-3">
-                {(['energy', 'focus', 'motivation'] as const).map((k) => (
-                  <span key={k} className="flex items-center gap-1 text-[10px] text-muted-foreground capitalize">
-                    <span className={cn('w-1.5 h-1.5 rounded-full', BAR_COLORS[k])} /> {k}
-                  </span>
-                ))}
+          {loading || !summary || !hasFetched ? (
+            <div className="h-40 rounded-3xl bg-card/40 border border-border/40 animate-pulse" />
+          ) : (
+            <>
+              {/* Share a picture of the week's numbers */}
+              <div className="flex justify-end -mb-3">
+                <ShareRecap range={range} summary={summary} streak={offset === 0 ? streak : 0} />
               </div>
-            </div>
-            <div className="grid grid-cols-7 gap-2 rounded-2xl p-3 bg-card/50 border border-border/50">
-              {summary.series.map((d) => (
-                <div key={d.date} className="flex flex-col items-center gap-1.5">
-                  <div className="h-20 w-full flex items-end justify-center gap-[3px]" aria-label={`${format(parseLocal(d.date), 'EEEE')}: energy ${d.energy ?? 'none'}, focus ${d.focus ?? 'none'}, motivation ${d.motivation ?? 'none'}`}>
-                    {(['energy', 'focus', 'motivation'] as const).map((k) => (
-                      <div
-                        key={k}
-                        className={cn('w-1.5 rounded-full', d[k] ? BAR_COLORS[k] : 'bg-border/50')}
-                        style={{ height: d[k] ? `${(d[k]! / 5) * 100}%` : '6%' }}
-                      />
-                    ))}
-                  </div>
-                  <span className="text-[10px] text-muted-foreground">{format(parseLocal(d.date), 'EEEEE')}</span>
-                  <span className="text-[9px] text-muted-foreground/50 tabular-nums">{d.tasksDone > 0 ? `${d.tasksDone}✓` : ''}</span>
-                </div>
-              ))}
-            </div>
-          </section>
 
-          {/* Commitments by outcome */}
-          <section className="space-y-3">
-            <p className="text-[10px] font-medium tracking-[0.12em] uppercase text-muted-foreground">What you promised</p>
-            {summary.promised === 0 ? (
-              <p className="text-[13px] text-muted-foreground/70">
-                No commitments this week. Add a few for next week below.
-              </p>
-            ) : (
-              (['done', 'partial', 'missed', 'open'] as const).map((status) =>
-                summary.byStatus[status].length > 0 ? (
-                  <div key={status} className="space-y-1.5">
-                    <p className="text-[11px] text-muted-foreground">
-                      {STATUS_META[status].label} · {summary.byStatus[status].length}
+              {/* Headline numbers */}
+              <section className="rounded-3xl p-5 bg-card/60 backdrop-blur-xl border border-border/60 shadow-[0_0_40px_-12px_hsl(var(--primary)/0.35)]">
+                <div className="flex items-center gap-5">
+                  <ProgressRing progress={summary.keptRate} size={104}>
+                    <span className="text-[22px] font-semibold text-foreground leading-none tabular-nums">
+                      {summary.promised === 0 ? '–' : `${keptPct}%`}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground mt-1">kept</span>
+                  </ProgressRing>
+                  <div className="grid grid-cols-1 gap-2 flex-1 min-w-0">
+                    <p className="text-[13px] text-foreground">
+                      <span className="font-medium tabular-nums">{summary.kept % 1 === 0 ? summary.kept : summary.kept.toFixed(1)}</span>
+                      <span className="text-muted-foreground"> of {summary.promised} commitments kept</span>
                     </p>
-                    {summary.byStatus[status].map((c) => (
-                      <div key={c.id} className="flex items-start gap-2.5 px-3 py-2 rounded-xl bg-card/50 border border-border/50">
-                        <span className="mt-0.5">{STATUS_META[status].icon}</span>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-[13px] text-foreground">{c.title}</p>
-                          <p className="text-[10px] text-muted-foreground/60">
-                            {format(parseLocal(c.due_date), 'EEE, MMM d')}
-                            {c.reason ? ` · ${c.reason}` : ''}
-                          </p>
-                        </div>
-                      </div>
+                    <p className="text-[13px] text-foreground">
+                      <span className="font-medium tabular-nums">{summary.checkinDays}</span>
+                      <span className="text-muted-foreground"> of 7 evenings checked in</span>
+                    </p>
+                    <p className="text-[13px] text-foreground">
+                      <span className="font-medium tabular-nums">{summary.tasksDone}</span>
+                      <span className="text-muted-foreground"> {summary.tasksDone === 1 ? "task" : "tasks"} done</span>
+                    </p>
+                    {spent !== null && (
+                      <p className="text-[13px]">
+                        <span className="font-medium tabular-nums">{spent.toLocaleString('en-CA', { style: 'currency', currency: 'CAD' })}</span>
+                        <span className="text-muted-foreground"> spent</span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <p className="text-[11px] text-muted-foreground/60 mt-3">{weekLabel}</p>
+              </section>
+
+              {/* Patterns */}
+              {(summary.lowestEnergy || summary.topReason || summary.averages.energy !== null) && (
+                <section className="space-y-2">
+                  <p className="text-[10px] font-medium tracking-[0.12em] uppercase text-muted-foreground">Patterns</p>
+                  <ul className="space-y-1.5">
+                    {summary.averages.energy !== null && (
+                      <li className="text-[13px] text-foreground">
+                        Average energy {summary.averages.energy}, focus {summary.averages.focus}, motivation {summary.averages.motivation} out of 5.
+                      </li>
+                    )}
+                    {summary.lowestEnergy && summary.checkinDays > 1 && (
+                      <li className="text-[13px] text-foreground">
+                        Your lowest-energy day was {format(parseLocal(summary.lowestEnergy.date), 'EEEE')} ({summary.lowestEnergy.energy}/5).
+                      </li>
+                    )}
+                    {summary.topReason && (
+                      <li className="text-[13px] text-foreground">
+                        The most common thing in the way: “{summary.topReason.reason}”
+                        {summary.topReason.count > 1 ? ` (${summary.topReason.count} times)` : ''}.
+                      </li>
+                    )}
+                  </ul>
+                </section>
+              )}
+
+              {/* Daily chart */}
+              <section className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <p className="text-[10px] font-medium tracking-[0.12em] uppercase text-muted-foreground">Each evening</p>
+                  <div className="flex items-center gap-3">
+                    {(['energy', 'focus', 'motivation'] as const).map((k) => (
+                      <span key={k} className="flex items-center gap-1 text-[10px] text-muted-foreground capitalize">
+                        <span className={cn('w-1.5 h-1.5 rounded-full', BAR_COLORS[k])} /> {k}
+                      </span>
                     ))}
                   </div>
-                ) : null
-              )
-            )}
-          </section>
+                </div>
+                <div className="grid grid-cols-7 gap-2 rounded-2xl p-3 bg-card/50 border border-border/50">
+                  {summary.series.map((d) => (
+                    <div key={d.date} className="flex flex-col items-center gap-1.5">
+                      <div className="h-20 w-full flex items-end justify-center gap-[3px]" aria-label={`${format(parseLocal(d.date), 'EEEE')}: energy ${d.energy ?? 'none'}, focus ${d.focus ?? 'none'}, motivation ${d.motivation ?? 'none'}`}>
+                        {(['energy', 'focus', 'motivation'] as const).map((k) => (
+                          <div
+                            key={k}
+                            className={cn('w-1.5 rounded-full', d[k] ? BAR_COLORS[k] : 'bg-border/50')}
+                            style={{ height: d[k] ? `${(d[k]! / 5) * 100}%` : '6%' }}
+                          />
+                        ))}
+                      </div>
+                      <span className="text-[10px] text-muted-foreground">{format(parseLocal(d.date), 'EEEEE')}</span>
+                      <span className="text-[9px] text-muted-foreground/50 tabular-nums">{d.tasksDone > 0 ? `${d.tasksDone}✓` : ''}</span>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* Commitments by outcome */}
+              <section className="space-y-3">
+                <p className="text-[10px] font-medium tracking-[0.12em] uppercase text-muted-foreground">What you promised</p>
+                {summary.promised === 0 ? (
+                  <p className="text-[13px] text-muted-foreground/70">
+                    No commitments this week. Add a few for next week below.
+                  </p>
+                ) : (
+                  (['done', 'partial', 'missed', 'open'] as const).map((status) =>
+                    summary.byStatus[status].length > 0 ? (
+                      <div key={status} className="space-y-1.5">
+                        <p className="text-[11px] text-muted-foreground">
+                          {STATUS_META[status].label} · {summary.byStatus[status].length}
+                        </p>
+                        {summary.byStatus[status].map((c) => (
+                          <div key={c.id} className="flex items-start gap-2.5 px-3 py-2 rounded-xl bg-card/50 border border-border/50">
+                            <span className="mt-0.5">{STATUS_META[status].icon}</span>
+                            <div className="flex-1 min-w-0">
+                              <p className="text-[13px] text-foreground">{c.title}</p>
+                              <p className="text-[10px] text-muted-foreground/60">
+                                {format(parseLocal(c.due_date), 'EEE, MMM d')}
+                                {c.reason ? ` · ${c.reason}` : ''}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : null
+                  )
+                )}
+              </section>
         </>
       )}
 
@@ -324,6 +357,8 @@ export default function ReviewPage() {
             </button>
           </div>
         </section>
+      )}
+        </>
       )}
     </div>
   )

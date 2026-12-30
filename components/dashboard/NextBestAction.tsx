@@ -1,5 +1,6 @@
 'use client'
 
+import { aiAccess } from '@/lib/ai/access'
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -37,14 +38,8 @@ export default function NextBestAction() {
 
   const betaModeEnabled = useUserStore((s) => s.betaModeEnabled)
   const profile = useUserStore((s) => s.profile)
-  const hasBetaAccess = profile?.beta_access === true
-  const hasOwnKey = !!profile?.anthropic_key_masked
-  // New accounts get a 7-day free trial of AI mode
-  const AI_TRIAL_DAYS = 7
-  const isInTrial = profile?.created_at
-    ? (Date.now() - new Date(profile.created_at).getTime()) < AI_TRIAL_DAYS * 24 * 60 * 60 * 1000
-    : false
-  const canUseAI = hasBetaAccess || hasOwnKey || isInTrial
+  // Same rule as the server: own key, beta, or a trial when one is switched on
+  const canUseAI = aiAccess(profile, process.env.NEXT_PUBLIC_ADMIN_EMAIL ?? 'vithusan.business@gmail.com').canUse
 
   const aiRecommendation = useAIStore((s) => s.recommendation)
   const aiFetching = useAIStore((s) => s.fetching)
