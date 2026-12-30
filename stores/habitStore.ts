@@ -23,6 +23,7 @@ export const useHabitStore = create<HabitStore>((set, get) => ({
   completions: [],
   lastCompletions: [],
   isLoading: false,
+  hasFetched: false,
 
   fetchHabits: async () => {
     const supabase = createClient()
@@ -40,9 +41,9 @@ export const useHabitStore = create<HabitStore>((set, get) => ({
         if (a.priority === b.priority) return a.order_index - b.order_index
         return a.priority === 'essential' ? -1 : 1
       })
-      set({ habits: sorted, isLoading: false })
+      set({ habits: sorted, isLoading: false, hasFetched: true })
     } catch {
-      set({ isLoading: false })
+      set({ isLoading: false, hasFetched: true })
     }
   },
 

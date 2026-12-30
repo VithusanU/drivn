@@ -5,14 +5,21 @@ import { cn } from '@/lib/utils'
 import { useUserStore } from '@/stores/userStore'
 import { SECTIONS, enabledSections } from '@/lib/sections'
 
-// One row of tiles for Drivn's sections. Live sections link in; the rest
-// say "Coming soon" so the whole picture shows from day one. Sections an
+// One row of tiles for the live sections beyond Plan (Home is Plan). Sections
+// that aren't built yet get one quiet line instead of dead tiles. Sections an
 // account switched off in Profile don't show here.
+function listNames(names: string[]): string {
+  if (names.length <= 1) return names.join('')
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+}
+
 export default function SectionTiles() {
   const profile = useUserStore((s) => s.profile)
   const on = enabledSections(profile?.enabled_sections)
-  const tiles = SECTIONS.filter((s) => on.includes(s.id))
-  if (tiles.length <= 1) return null
+  const chosen = SECTIONS.filter((s) => on.includes(s.id) && s.id !== 'plan')
+  const tiles = chosen.filter((s) => s.href)
+  const soon = chosen.filter((s) => !s.href).map((s) => s.name)
+  if (tiles.length === 0) return null
 
   return (
     <section aria-label="Your sections">
@@ -45,6 +52,11 @@ export default function SectionTiles() {
           )
         })}
       </div>
+      {soon.length > 0 && (
+        <p className="mt-2 text-[11px] text-muted-foreground/60">
+          {listNames(soon)} {soon.length === 1 ? 'is' : 'are'} on the way.
+        </p>
+      )}
     </section>
   )
 }

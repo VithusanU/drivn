@@ -39,6 +39,8 @@ export default function TodayPlan() {
   const today = getTodayISO()
 
   const hasFetched = usePlanStore((s) => s.hasFetched)
+  const habitsFetched = useHabitStore((s) => s.hasFetched)
+  const ready = hasFetched && habitsFetched
   const localMode = usePlanStore((s) => s.localMode)
   const commitments = usePlanStore((s) => s.commitments)
   const checkins = usePlanStore((s) => s.checkins)
@@ -116,17 +118,17 @@ export default function TodayPlan() {
       <div className="relative flex flex-col lg:flex-row gap-5">
         {/* Ring + parts */}
         <div className="flex items-center gap-5 lg:w-[46%]">
-          <ProgressRing progress={ring.progress}>
+          <ProgressRing progress={ready ? ring.progress : 0}>
             <span className="text-[24px] font-semibold text-foreground leading-none tabular-nums">
-              {ring.total === 0 ? '–' : `${percent}%`}
+              {!ready ? '…' : ring.total === 0 ? '–' : `${percent}%`}
             </span>
             <span className="text-[10px] text-muted-foreground mt-1">
-              {ring.total === 0 ? 'nothing yet' : percent >= 100 ? 'day done' : 'of today'}
+              {!ready ? 'loading' : ring.total === 0 ? 'nothing yet' : percent >= 100 ? 'day done' : 'of today'}
             </span>
           </ProgressRing>
-          <div className="flex-1 min-w-0 space-y-2">
+          <div className={cn('flex-1 min-w-0 space-y-2 transition-opacity', !ready && 'opacity-40')}>
             <Part label="Commitments" done={ring.commitments.done} total={ring.commitments.total} dot="bg-primary" />
-            <Part label="Habits" done={ring.habits.done} total={ring.habits.total} dot="bg-drivn-green" />
+            <Part label={habits.some((h) => h.active && h.priority === 'essential') ? 'Must-do habits' : 'Habits'} done={ring.habits.done} total={ring.habits.total} dot="bg-drivn-green" />
             <Part label="Tasks" done={ring.tasks.done} total={ring.tasks.total} dot="bg-amber-400" />
           </div>
         </div>

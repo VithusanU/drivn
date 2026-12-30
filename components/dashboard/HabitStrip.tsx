@@ -134,6 +134,7 @@ function HabitRow({ habits, onTap }: HabitRowProps) {
 export default function HabitStrip() {
   const toggleHabit = useHabitStore((s) => s.toggleHabit)
   const getHabitsWithStreaks = useHabitStore((s) => s.getHabitsWithStreaks)
+  const hasFetched = useHabitStore((s) => s.hasFetched)
   // Subscribe to raw data so this component re-renders when habits or completions change
   useHabitStore((s) => s.habits)
   useHabitStore((s) => s.completions)
@@ -142,6 +143,17 @@ export default function HabitStrip() {
   const all = getHabitsWithStreaks()
   const essential = all.filter((h) => h.priority === 'essential')
   const niceToHave = all.filter((h) => h.priority !== 'essential')
+
+  // Until the first fetch lands, show placeholders rather than "No habits yet".
+  if (!hasFetched) {
+    return (
+      <div className="grid grid-cols-1 gap-2" aria-hidden>
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="h-12 rounded-2xl border border-border/40 bg-card/40 animate-pulse" />
+        ))}
+      </div>
+    )
+  }
 
   if (all.length === 0) {
     return (

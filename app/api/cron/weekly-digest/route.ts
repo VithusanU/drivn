@@ -1,3 +1,4 @@
+import { liveStreak } from '@/lib/streak'
 import { NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendPush, type PushSub } from '@/lib/webpush'
@@ -54,7 +55,7 @@ export async function GET(req: Request) {
   ] = await Promise.all([
     admin.from('tasks').select('user_id').eq('status', 'completed').gte('completed_at', wStart).in('user_id', userIds),
     admin.from('focus_sessions').select('user_id, minutes_logged').gte('started_at', wStart).in('user_id', userIds),
-    admin.from('user_streaks').select('user_id, current_streak').in('user_id', userIds),
+    admin.from('user_streaks').select('user_id, current_streak, last_completion_date').in('user_id', userIds),
   ])
 
   // Build per-user stats maps
@@ -68,7 +69,7 @@ export async function GET(req: Request) {
   }
   const streakMap: Record<string, number> = {}
   for (const row of streakRows ?? []) {
-    streakMap[row.user_id] = row.current_streak ?? 0
+    streakMap[row.user_id] = liveStreak(row)
   }
 
   // Send personalized digest per user

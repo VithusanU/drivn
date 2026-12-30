@@ -10,15 +10,10 @@ import AppHeader from '@/components/layout/AppHeader'
 import NextBestAction from '@/components/dashboard/NextBestAction'
 import TaskGroups from '@/components/dashboard/TaskGroups'
 import HabitStrip from '@/components/dashboard/HabitStrip'
-import MomentumCard from '@/components/dashboard/MomentumCard'
 import QuickCapture from '@/components/dashboard/QuickCapture'
-import QuickWins from '@/components/dashboard/QuickWins'
 import TodayFocus from '@/components/dashboard/TodayFocus'
-import DayContext from '@/components/dashboard/DayContext'
-import MotivationalQuote from '@/components/dashboard/MotivationalQuote'
 import UpcomingEvents from '@/components/dashboard/UpcomingEvents'
 import MiniCalendar from '@/components/dashboard/MiniCalendar'
-import StatsPanel from '@/components/dashboard/StatsPanel'
 import TodayPlan from '@/components/plan/TodayPlan'
 import SectionTiles from '@/components/sections/SectionTiles'
 
@@ -82,7 +77,7 @@ export default function HomePage() {
           <TodayPlan />
         </div>
 
-        {/* Drivn's sections: Plan live, the rest coming soon */}
+        {/* Drivn's live sections beyond Plan (Money today) */}
         <div className="home-grid__sections empty:hidden">
           <SectionTiles />
         </div>
@@ -97,41 +92,19 @@ export default function HomePage() {
           <UpcomingEvents />
         </div>
 
-        {/* Mini calendar + at-a-glance stats — desktop rail only. Mobile stays
-            exactly as it was (no extra scroll distance on the primary surface);
-            these exist purely to use the desktop rail's spare width with
-            content that's genuinely useful and pulls from data the page
-            already has in memory (zero new fetches). */}
-        <div className="hidden lg:block home-grid__calendar">
-          <MiniCalendar />
-        </div>
-        <div className="hidden lg:block home-grid__stats">
-          <StatsPanel />
-        </div>
-
-        {/* Day context — user tells AI what's happening today */}
-        <div className="home-grid__daycontext">
-          <DayContext />
-        </div>
-
         {/* Today's Focus — hard deadlines + tasks due today */}
         <div className="home-grid__todayfocus">
           <TodayFocus />
         </div>
 
-        {/* Quick wins strip */}
-        <div className="home-grid__quickwins">
-          <QuickWins />
-        </div>
-
-        {/* Daily motivational quote */}
-        <div className="home-grid__quote">
-          <MotivationalQuote />
-        </div>
-
         {/* Task Groups: Now / Soon / Later — spans the full left column height on desktop */}
         <div className="home-grid__taskgroups">
           <TaskGroups />
+        </div>
+
+        {/* Month at a glance — desktop rail only, beside the task list */}
+        <div className="hidden lg:block home-grid__calendar">
+          <MiniCalendar />
         </div>
 
         {/* Habits strip */}
@@ -140,14 +113,6 @@ export default function HomePage() {
             Today&apos;s habits
           </p>
           <HabitStrip />
-        </section>
-
-        {/* Momentum */}
-        <section className="home-grid__momentum">
-          <p className="text-[10px] font-medium tracking-[0.12em] uppercase text-muted-foreground mb-3">
-            Momentum
-          </p>
-          <MomentumCard />
         </section>
       </div>
 

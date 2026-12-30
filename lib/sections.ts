@@ -1,5 +1,5 @@
-// The five sections of Drivn. Plan is live; the rest show as "coming soon"
-// tiles on Home until they ship. Each account can hide the sections it
+// The five sections of Drivn. Plan and Money are live; the rest are named on
+// Home as "on the way" until they ship. Each account can hide the sections it
 // doesn't want (user_profiles.enabled_sections). Plan can't be hidden.
 
 export type SectionId = 'plan' | 'money' | 'body' | 'food' | 'vision'

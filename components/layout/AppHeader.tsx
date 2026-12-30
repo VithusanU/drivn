@@ -1,5 +1,6 @@
 'use client'
 
+import { dayLabel } from '@/lib/streak'
 import { format } from 'date-fns'
 import { Flame } from 'lucide-react'
 import { useUserStore } from '@/stores/userStore'
@@ -47,7 +48,7 @@ export default function AppHeader() {
           'text-drivn-green text-[12px] font-medium'
         )}>
           <Flame className="w-3.5 h-3.5" />
-          <span>{streak.current_streak} days</span>
+          <span>{dayLabel(streak.current_streak)}</span>
         </div>
       )}
     </header>

@@ -1,3 +1,4 @@
+import { liveStreak } from '@/lib/streak'
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -54,14 +55,14 @@ export async function GET() {
   // Batch fetch profiles, streaks, presence
   const [{ data: profiles }, { data: streaks }, { data: presences }] = await Promise.all([
     admin.from('user_profiles').select('id, full_name, username, avatar_url').in('id', friendIds),
-    admin.from('user_streaks').select('user_id, current_streak').in('user_id', friendIds),
+    admin.from('user_streaks').select('user_id, current_streak, last_completion_date').in('user_id', friendIds),
     admin.from('user_presence').select('*').in('user_id', friendIds),
   ])
 
   const profileMap: Record<string, any> = {}
   for (const p of profiles ?? []) profileMap[p.id] = p
   const streakMap: Record<string, number> = {}
-  for (const s of streaks ?? []) streakMap[s.user_id] = s.current_streak ?? 0
+  for (const s of streaks ?? []) streakMap[s.user_id] = liveStreak(s)
   const presenceMap: Record<string, any> = {}
   for (const p of presences ?? []) presenceMap[p.user_id] = p
 

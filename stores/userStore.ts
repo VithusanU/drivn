@@ -1,5 +1,6 @@
 'use client'
 
+import { withLiveStreak } from '@/lib/streak'
 import { create } from 'zustand'
 import { createClient } from '@/lib/supabase/client'
 import { saveAccount } from '@/lib/savedAccounts'
@@ -50,7 +51,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
       .eq('user_id', user.id)
       .single()
 
-    if (data) set({ streak: data as UserStreak })
+    if (data) set({ streak: withLiveStreak(data as UserStreak) })
   },
 
   updateStreak: async () => {
@@ -64,7 +65,7 @@ export const useUserStore = create<UserStore>((set, get) => ({
       .eq('user_id', user.id)
       .single()
 
-    if (data) set({ streak: data as UserStreak })
+    if (data) set({ streak: withLiveStreak(data as UserStreak) })
   },
 
   markOnboarded: async () => {

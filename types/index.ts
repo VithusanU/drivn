@@ -303,6 +303,7 @@ export interface HabitStore {
   completions: HabitCompletion[]
   lastCompletions: HabitCompletion[]
   isLoading: boolean
+  hasFetched: boolean
   fetchHabits: () => Promise<void>
   fetchTodayCompletions: () => Promise<void>
   toggleHabit: (habitId: string, details?: HabitCompletionDetails) => Promise<void>
