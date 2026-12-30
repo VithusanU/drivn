@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.11.0'
+export const APP_VERSION = '0.12.0'
 
 export interface ChangelogEntry {
   version: string
@@ -7,6 +7,18 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '0.12.0',
+    date: 'Dec 2026',
+    changes: [
+      'Money: log purchases as you pay, with an iPhone Shortcut for Apple Pay',
+      'Quick add for cash, e-transfers and anything else',
+      'Monthly budgets per category, and what’s left of your income',
+      'Check your TD statement CSV against what you logged',
+      'Purchases sort themselves and learn from your fixes',
+      'The weekly review shows what you spent',
+    ],
+  },
   {
     version: '0.11.0',
     date: 'Dec 2026',

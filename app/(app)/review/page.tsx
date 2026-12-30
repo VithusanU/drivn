@@ -10,6 +10,7 @@ import { Analytics } from '@/lib/analytics'
 import ProgressRing from '@/components/plan/ProgressRing'
 import ShareRecap from '@/components/plan/ShareRecap'
 import { useUserStore } from '@/stores/userStore'
+import { useMoneyStore } from '@/stores/moneyStore'
 import type { Commitment } from '@/types'
 
 function parseLocal(date: string): Date {
@@ -44,6 +45,8 @@ export default function ReviewPage() {
   const removeCommitment = usePlanStore((s) => s.removeCommitment)
 
   const streak = useUserStore((st) => st.streak?.current_streak ?? 0)
+  const spentBetween = useMoneyStore((st) => st.spentBetween)
+  const [spent, setSpent] = useState<number | null>(null)
   const range = useMemo(() => weekRange(new Date(), offset), [offset])
   const nextWeek = useMemo(() => weekRange(new Date(), 1), [])
 
@@ -56,6 +59,11 @@ export default function ReviewPage() {
   }, [fetchPlan, fetchRange, range.start, range.end])
 
   useEffect(() => { load() }, [load])
+  useEffect(() => {
+    let live = true
+    spentBetween(range.start, range.end).then((v) => { if (live) setSpent(v) }).catch(() => {})
+    return () => { live = false }
+  }, [spentBetween, range.start, range.end])
   useEffect(() => { Analytics.weeklyReviewViewed(offset) }, [offset])
 
   const summary = useMemo(
@@ -148,6 +156,12 @@ export default function ReviewPage() {
                   <span className="font-medium tabular-nums">{summary.tasksDone}</span>
                   <span className="text-muted-foreground"> {summary.tasksDone === 1 ? "task" : "tasks"} done</span>
                 </p>
+                {spent !== null && (
+                  <p className="text-[13px]">
+                    <span className="font-medium tabular-nums">{spent.toLocaleString('en-CA', { style: 'currency', currency: 'CAD' })}</span>
+                    <span className="text-muted-foreground"> spent</span>
+                  </p>
+                )}
               </div>
             </div>
             <p className="text-[11px] text-muted-foreground/60 mt-3">{weekLabel}</p>

@@ -15,7 +15,7 @@ export interface SectionInfo {
 
 export const SECTIONS: SectionInfo[] = [
   { id: 'plan', name: 'Plan', promise: 'Do the next thing, then check you did it', href: '/review', dot: 'bg-drivn-green', ring: 'border-drivn-green/30' },
-  { id: 'money', name: 'Money', promise: 'Every purchase logged as you pay', href: null, dot: 'bg-sky-400', ring: 'border-sky-400/25' },
+  { id: 'money', name: 'Money', promise: 'Every purchase logged as you pay', href: '/money', dot: 'bg-sky-400', ring: 'border-sky-400/25' },
   { id: 'body', name: 'Body', promise: 'Workouts, weight, water and protein', href: null, dot: 'bg-rose-400', ring: 'border-rose-400/25' },
   { id: 'food', name: 'Food', promise: 'Easy healthy meals from links you save', href: null, dot: 'bg-amber-400', ring: 'border-amber-400/25' },
   { id: 'vision', name: 'Vision', promise: 'Your big goals, filling up from real progress', href: null, dot: 'bg-violet-400', ring: 'border-violet-400/25' },
