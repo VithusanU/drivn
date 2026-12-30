@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.12.2'
+export const APP_VERSION = '0.12.3'
 
 export interface ChangelogEntry {
   version: string
@@ -7,6 +7,11 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '0.12.3',
+    date: 'Dec 2026',
+    changes: ['New accounts get 7 days of AI planning free'],
+  },
   {
     version: '0.12.2',
     date: 'Dec 2026',

@@ -2,11 +2,13 @@
 //
 // - Beta access (given in Admin) or the admin account: the server's key.
 // - Your own OpenRouter key, added in Profile: your key.
-// - New accounts: a free trial on the server's key, only when
-//   NEXT_PUBLIC_AI_TRIAL_DAYS is set above 0. It's 0 unless set, so turning
-//   the trial on is a deliberate choice (it spends the server key's quota).
+// - New accounts: a free 7-day trial on the server's key (turned on Dec 30,
+//   2026). Set NEXT_PUBLIC_AI_TRIAL_DAYS in Vercel to change the length, or
+//   to 0 to switch the trial off; it spends the server key's quota.
 
-export const AI_TRIAL_DAYS = Math.max(0, Number(process.env.NEXT_PUBLIC_AI_TRIAL_DAYS ?? '0') || 0)
+const DEFAULT_TRIAL_DAYS = 7
+const raw = process.env.NEXT_PUBLIC_AI_TRIAL_DAYS
+export const AI_TRIAL_DAYS = raw === undefined || raw === '' ? DEFAULT_TRIAL_DAYS : Math.max(0, Number(raw) || 0)
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
