@@ -11,6 +11,8 @@ import { useUserStore } from '@/stores/userStore'
 import { cn } from '@/lib/utils'
 import { APP_VERSION } from '@/lib/version'
 import ChangelogSheet from '@/components/ui/ChangelogSheet'
+import SectionSwitches from '@/components/sections/SectionSwitches'
+import DeleteAccount from '@/components/account/DeleteAccount'
 import {
   subscribeToPush, unsubscribeFromPush, isSubscribed,
   saveReminderTime, getReminderTime,
@@ -775,6 +777,8 @@ export default function ProfilePage() {
         </div>
       </div>
 
+      <SectionSwitches />
+
       {/* Sign out */}
       <button
         onClick={handleSignOut}
@@ -787,6 +791,11 @@ export default function ProfilePage() {
         <LogOut className="w-4 h-4" />
         Sign out
       </button>
+
+      <DeleteAccount />
+      <p className="text-[11px] text-muted-foreground/40 text-center mt-1">
+        <a href="/privacy" className="underline underline-offset-2">Privacy policy</a>
+      </p>
 
       {!notifEnabled && (
         <p className="text-[11px] text-muted-foreground/40 text-center mt-4">

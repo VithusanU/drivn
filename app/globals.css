@@ -126,6 +126,7 @@
   grid-template-areas:
     'nudge'
     'plan'
+    'sections'
     'nba'
     'upcoming'
     'daycontext'
@@ -176,6 +177,7 @@
     grid-template-areas:
       'nudge      nudge'
       'plan       plan'
+      'sections   sections'
       'nba        upcoming'
       'daycontext stats'
       'todayfocus calendar'
@@ -187,6 +189,8 @@
 
 .home-grid__nudge { grid-area: nudge; }
 .home-grid__plan { grid-area: plan; }
+.home-grid__sections { grid-area: sections; }
+.home-grid__sections:empty { display: none; }
 .home-grid__nba { grid-area: nba; }
 .home-grid__upcoming { grid-area: upcoming; }
 .home-grid__daycontext { grid-area: daycontext; }

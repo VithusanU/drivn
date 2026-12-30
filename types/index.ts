@@ -16,6 +16,7 @@ export interface UserProfile {
   remind_event_1week: boolean
   work_end_time: string
   work_days: number[]
+  enabled_sections?: string[]
 }
 
 // Day off for the day-schedule feature — a one-off date the schedule skips
@@ -329,6 +330,7 @@ export interface UserStore {
 
   blockedDates: ScheduleBlockedDate[]
   updateScheduleSettings: (settings: { work_end_time?: string; work_days?: number[] }) => Promise<void>
+  toggleSection: (id: import('@/lib/sections').SectionId) => Promise<void>
   fetchBlockedDates: () => Promise<void>
   addBlockedDate: (date: string) => Promise<void>
   removeBlockedDate: (date: string) => Promise<void>

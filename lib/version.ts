@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.10.0'
+export const APP_VERSION = '0.11.0'
 
 export interface ChangelogEntry {
   version: string
@@ -7,6 +7,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '0.11.0',
+    date: 'Dec 2026',
+    changes: [
+      'Your sections on Home: Plan today, with Money, Body, Food and Vision coming soon',
+      'Choose which sections show, in Profile',
+      'Delete your account and all its data from Profile',
+      'A plain privacy policy',
+      'Tighter privacy: other people can no longer see your profile details',
+    ],
+  },
   {
     version: '0.10.0',
     date: 'Dec 2026',
