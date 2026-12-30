@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.12.0'
+export const APP_VERSION = '0.12.1'
 
 export interface ChangelogEntry {
   version: string
@@ -7,6 +7,15 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '0.12.1',
+    date: 'Dec 2026',
+    changes: [
+      'Streaks and “done today” now match what you actually did',
+      'Money and Review are on the phone’s bottom bar; the rest sit under More',
+      'A calmer Home: fewer cards, and no empty numbers while it loads',
+    ],
+  },
   {
     version: '0.12.0',
     date: 'Dec 2026',

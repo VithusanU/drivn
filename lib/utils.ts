@@ -51,10 +51,9 @@ export function formatDueDate(dueDateStr: string | null, dueTimeStr?: string | n
 
 export function getGreeting(name: string | null): string {
   const hour = new Date().getHours()
-  const firstName = name?.split(' ')[0] ?? 'there'
-  if (hour < 12) return `Good morning, ${firstName}.`
-  if (hour < 17) return `Good afternoon, ${firstName}.`
-  return `Good evening, ${firstName}.`
+  const firstName = name?.trim().split(' ')[0]
+  const part = hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'
+  return firstName ? `Good ${part}, ${firstName}.` : `Good ${part}.`
 }
 
 export function getMomentumMessage(streak: number, tasksToday: number): string {

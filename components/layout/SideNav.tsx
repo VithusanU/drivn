@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Home, Heart, User, ShieldCheck, BarChart2, Users, ChevronLeft, ChevronRight, CalendarClock, ClipboardCheck, Wallet } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { enabledSections } from '@/lib/sections'
 import ThemeToggle from './ThemeToggle'
 import { useUserStore } from '@/stores/userStore'
 import { useUIStore, readStoredSidebarCollapsed } from '@/stores/uiStore'
@@ -35,9 +36,11 @@ export default function SideNav() {
     setSidebarCollapsed(readStoredSidebarCollapsed())
   }, [setSidebarCollapsed])
 
+  const moneyOn = enabledSections(profile?.enabled_sections).includes('money')
+  const base = moneyOn ? BASE_NAV : BASE_NAV.filter((n) => n.href !== '/money')
   const navItems = profile?.email === ADMIN_EMAIL
-    ? [...BASE_NAV, { href: '/admin', label: 'Admin', icon: ShieldCheck }]
-    : BASE_NAV
+    ? [...base, { href: '/admin', label: 'Admin', icon: ShieldCheck }]
+    : base
 
   return (
     <aside className={cn(
