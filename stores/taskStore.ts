@@ -146,7 +146,7 @@ export const useTaskStore = create<TaskStore>((set, get) => ({
         user_id: user.id,
         type: 'task_completed',
         task_title: task.title,
-      }).then().catch(() => {})
+      }).then(undefined, () => {})
     }
 
     // Remove from local state

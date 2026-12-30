@@ -9,7 +9,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? 'vithusan.business@gmail.com'
 
 async function requireAdmin() {
-  const supabase = createClient()
+  const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) return null
   return user
