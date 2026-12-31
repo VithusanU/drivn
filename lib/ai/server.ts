@@ -38,13 +38,14 @@ export function resolveAI(profile: AIProfileRow | null | undefined): { ok: true;
 }
 
 // Groq shut down the Llama models Drivn used (llama-3.3-70b-versatile on
-// Aug 16, 2026; llama-4-scout on Jul 17, 2026) and points to Qwen as the
-// replacement. Text uses Qwen 3.6 27B with thinking off (fast, no hidden
-// reasoning tokens); images use Qwen 3.8 27B, Groq's vision model.
+// Aug 16, 2026; llama-4-scout on Jul 17, 2026). Text uses gpt-oss-120b,
+// one of Groq's production models, with light reasoning kept out of the
+// reply (Qwen 3.6 isn't open to this account's key). Images use Qwen 3.8
+// 27B, Groq's vision model.
 const MODELS = {
   text: {
-    groq: 'qwen/qwen3.6-27b',
-    groqExtra: { reasoning_effort: 'none' },
+    groq: 'openai/gpt-oss-120b',
+    groqExtra: { reasoning_effort: 'low', include_reasoning: false },
     openrouter: ['meta-llama/llama-3.3-70b-instruct:free', 'meta-llama/llama-3.3-70b-instruct', 'openai/gpt-oss-120b'],
   },
   vision: {
@@ -69,8 +70,8 @@ export async function chat(client: AIClient, opts: { kind: 'text' | 'vision'; me
       model: models.groq,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       messages: opts.messages as any,
-      // Room for a vision model that reasons before it answers.
-      max_tokens: opts.kind === 'vision' ? opts.maxTokens * 2 : opts.maxTokens,
+      // Reasoning tokens count toward the limit, so leave room for them.
+      max_tokens: opts.maxTokens * (opts.kind === 'vision' ? 2 : 3),
       ...(opts.temperature !== undefined ? { temperature: opts.temperature } : {}),
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       ...(models.groqExtra as any),
