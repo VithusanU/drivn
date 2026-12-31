@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.12.3'
+export const APP_VERSION = '0.13.0'
 
 export interface ChangelogEntry {
   version: string
@@ -7,6 +7,17 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '0.13.0',
+    date: 'Dec 2026',
+    changes: [
+      'Bills in Money: add rent, phone or insurance with a due date and how often it repeats',
+      'Reminders a few days before a bill is due, on the day, and the day after if it isn’t paid',
+      'Money shows what’s left after the bills still due this month, and Home shows bills due soon',
+      'A payment that fits a bill marks it paid, from Apple Pay, a quick add or a statement',
+      'Category choices for a purchase are remembered again',
+    ],
+  },
   {
     version: '0.12.3',
     date: 'Dec 2026',

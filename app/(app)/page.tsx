@@ -16,6 +16,7 @@ import UpcomingEvents from '@/components/dashboard/UpcomingEvents'
 import MiniCalendar from '@/components/dashboard/MiniCalendar'
 import TodayPlan from '@/components/plan/TodayPlan'
 import SectionTiles from '@/components/sections/SectionTiles'
+import BillsDueSoon from '@/components/money/BillsDueSoon'
 
 const PROFILE_NUDGE_KEY = 'drivn_profile_nudge_dismissed'
 
@@ -79,6 +80,7 @@ export default function HomePage() {
 
         {/* Drivn's live sections beyond Plan (Money today) */}
         <div className="home-grid__sections empty:hidden">
+          <BillsDueSoon />
           <SectionTiles />
         </div>
 
