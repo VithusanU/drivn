@@ -223,7 +223,21 @@ To use it:
 
 > **Note:** The mic icon is hidden on unsupported browsers — no broken UI for Firefox users.
 
-### 6. Start the dev server
+### 6. Let JARVIS read a summary (optional)
+
+Your JARVIS dashboard can show a read-only summary of one Drivn account: today's Plan (ring, tasks for today, habits, commitments, streak) and this month's Money (spent against budget, per category, and whether purchases are coming in). It comes from `GET /api/hub/summary` and returns counts and totals only: no merchant names, notes, single purchases or check-in answers.
+
+It is off until you set these in Drivn's Vercel project (Settings → Environment Variables, Production), then redeploy:
+
+| Variable | What to put |
+| --- | --- |
+| `DRIVN_HUB_KEY` | A random string of 32 characters or more. Put the same value in JARVIS's Vercel project. |
+| `DRIVN_HUB_EMAIL` | The email you sign in to Drivn with. (Or `DRIVN_HUB_USER_ID`, your Supabase user id.) |
+| `DRIVN_HUB_TZ` | Optional. Your time zone for "today", default `America/Toronto`. |
+
+The key goes in an `Authorization: Bearer` header, never in the URL. Without it the route answers 401; with the key unset it answers 503. To shut it off, delete `DRIVN_HUB_KEY` and redeploy.
+
+### 7. Start the dev server
 
 ```bash
 npm run dev
