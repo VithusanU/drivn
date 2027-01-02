@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.13.0'
+export const APP_VERSION = '0.13.1'
 
 export interface ChangelogEntry {
   version: string
@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '0.13.1',
+    date: 'Jan 2027',
+    changes: [
+      'Each Money category has its own colour: green groceries, orange eating out, blue transport, red car, amber for not sorted',
+      'Where it went: this month by category, biggest first; tap one to see just its purchases',
+      'Spending by month: six months stacked by category, with your average; tap a month to open it',
+      'New Car category for Tesla charging, car insurance and upkeep',
+    ],
+  },
   {
     version: '0.13.0',
     date: 'Dec 2026',

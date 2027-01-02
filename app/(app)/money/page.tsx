@@ -8,6 +8,9 @@ import { currentMonth, useMoneyStore, type Transaction } from '@/stores/moneySto
 import ApplePaySetup from '@/components/money/ApplePaySetup'
 import StatementImport from '@/components/money/StatementImport'
 import Bills from '@/components/money/Bills'
+import SpendingBreakdown from '@/components/money/SpendingBreakdown'
+import MonthlyChart from '@/components/money/MonthlyChart'
+import { categoryColors } from '@/lib/money/colors'
 import { billsLeftThisMonth, todayIn } from '@/lib/money/bills'
 
 const fmt = (n: number) => n.toLocaleString('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 2 })
@@ -115,7 +118,7 @@ function BudgetInput({ value, onSave, label }: { value: number | null; onSave: (
 }
 
 export default function MoneyPage() {
-  const { loaded, loadError, missingTables, settings, categories, transactions, month, bills, billsReady } = useMoneyStore()
+  const { loaded, loadError, missingTables, settings, categories, transactions, month, bills, billsReady, history, historyMonths } = useMoneyStore()
   const fetchMoney = useMoneyStore((s) => s.fetch)
   const setCategory = useMoneyStore((s) => s.setCategory)
   const removeTransaction = useMoneyStore((s) => s.removeTransaction)
@@ -125,6 +128,9 @@ export default function MoneyPage() {
   const deleteAll = useMoneyStore((s) => s.deleteAllMoneyData)
   const [newCat, setNewCat] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
+  // A category picked in the chart; undefined shows every purchase.
+  const [picked, setPicked] = useState<string | null | undefined>(undefined)
+  useEffect(() => { setPicked(undefined) }, [month])
 
   useEffect(() => { fetchMoney(currentMonth()) }, [fetchMoney])
 
@@ -135,6 +141,13 @@ export default function MoneyPage() {
   const catName = (id: string | null) => categories.find((c) => c.id === id)?.name ?? 'Not sorted'
   const today = todayIn(typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : null)
   const billsLeft = useMemo(() => billsLeftThisMonth(bills, today), [bills, today])
+  const colors = useMemo(() => categoryColors(categories), [categories])
+  // The viewed month from its live list, so a purchase added now shows at once.
+  const chartRows = useMemo(() => history.filter((t) => !t.occurred_on.startsWith(month)).concat(transactions), [history, transactions, month])
+  const knownCategory = (id: string | null) => id !== null && categories.some((c) => c.id === id)
+  const shownTransactions = picked === undefined
+    ? transactions
+    : transactions.filter((t) => t.kind !== 'income' && (picked === null ? !knownCategory(t.category_id) : t.category_id === picked))
 
   if (!loaded) return <div className="px-4 pt-6"><div className="h-40 rounded-3xl bg-card/40 border border-border/40 animate-pulse" /></div>
 
@@ -208,6 +221,11 @@ export default function MoneyPage() {
 
       {thisMonth && billsReady && <Bills today={today} />}
 
+      <SpendingBreakdown transactions={transactions} categories={categories} colors={colors} selected={picked} onSelect={setPicked} />
+
+      <MonthlyChart history={chartRows} months={historyMonths} viewed={month} current={currentMonth()} categories={categories} colors={colors}
+        onOpen={(m) => { if (m !== month) fetchMoney(m) }} />
+
       {/* Budgets */}
       <section className="rounded-3xl p-5 bg-card/60 border border-border/60">
         <h2 className="text-sm font-medium text-foreground">Budgets</h2>
@@ -215,13 +233,15 @@ export default function MoneyPage() {
           {summary.categories.map((c) => (
             <div key={c.id ?? 'none'}>
               <div className="flex items-center gap-2 text-[13px]">
+                <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: colors.get(c.id) }} aria-hidden="true" />
                 <span className="flex-1 text-foreground/80">{c.name}</span>
                 <span className="tabular-nums text-foreground/80">{fmt(c.spent)}</span>
                 {c.id && <BudgetInput label={`${c.name} budget`} value={c.budget} onSave={(v) => setBudget(c.id!, v)} />}
               </div>
               {c.budget ? (
                 <div className="mt-1.5 h-1.5 rounded-full bg-secondary overflow-hidden">
-                  <div className={cn('h-full rounded-full', c.share >= 1 ? 'bg-destructive' : c.low ? 'bg-amber-400' : 'bg-sky-400')} style={{ width: `${Math.min(100, Math.round(c.share * 100))}%` }} />
+                  <div className={cn('h-full rounded-full', c.share >= 1 && 'bg-destructive')}
+                    style={{ width: `${Math.min(100, Math.round(c.share * 100))}%`, ...(c.share >= 1 ? {} : { backgroundColor: colors.get(c.id) }) }} />
                 </div>
               ) : null}
               {c.budget !== null && c.left !== null && c.low && (
@@ -239,12 +259,19 @@ export default function MoneyPage() {
 
       {/* Purchases */}
       <section className="rounded-3xl p-5 bg-card/60 border border-border/60">
-        <h2 className="text-sm font-medium text-foreground">Purchases</h2>
-        {transactions.length === 0 ? (
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-medium text-foreground flex-1">
+            {picked === undefined ? 'Purchases' : `${picked === null ? 'Not sorted' : catName(picked)} purchases`}
+          </h2>
+          {picked !== undefined && (
+            <button type="button" onClick={() => setPicked(undefined)} className="text-[11px] text-muted-foreground/70 hover:text-foreground/80">Show all</button>
+          )}
+        </div>
+        {shownTransactions.length === 0 ? (
           <p className="mt-2 text-[12px] text-muted-foreground/70">Nothing logged for {monthName(month)} yet.</p>
         ) : (
           <ul className="mt-2 divide-y divide-border/40">
-            {transactions.map((t) => (
+            {shownTransactions.map((t) => (
               <li key={t.id} className="py-2.5 flex items-center gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5">
@@ -255,6 +282,7 @@ export default function MoneyPage() {
                   </div>
                   <div className="mt-0.5 flex items-center gap-2 text-[11px] text-muted-foreground/60">
                     <span>{t.occurred_on.slice(5).replace('-', '/')}</span>
+                    {t.kind !== 'income' && <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ backgroundColor: colors.get(knownCategory(t.category_id) ? t.category_id : null) }} aria-hidden="true" />}
                     {t.kind === 'income' ? <span>Income</span> : (
                       <select value={t.category_id ?? ''} onChange={(e) => setCategory(t.id, e.target.value || null)} aria-label="Category"
                         className="bg-transparent text-[11px] text-muted-foreground/80 outline-none">

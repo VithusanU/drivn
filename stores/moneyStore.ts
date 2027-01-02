@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/client'
 import { DEFAULT_CATEGORIES, guessCategory, merchantKey } from '@/lib/money/categorize'
 import { matchStatement, parseStatementCsv } from '@/lib/money/statement'
 import type { MoneyCategory } from '@/lib/money/budget'
+import { monthsEnding } from '@/lib/money/charts'
 import { afterPaid, dueDayFor, matchBill, todayIn, type Bill, type BillRepeat } from '@/lib/money/bills'
 
 export interface MoneySettings {
@@ -40,6 +41,15 @@ export interface Transaction {
   bill_id?: string | null
 }
 
+export interface HistoryTxn {
+  occurred_on: string
+  amount: number
+  kind: Transaction['kind']
+  category_id: string | null
+}
+
+export const HISTORY_MONTHS = 6
+
 export interface ImportResult {
   total: number
   matched: number
@@ -60,6 +70,8 @@ interface MoneyState {
   categories: MoneyCategory[]
   rules: Record<string, string> // merchantKey -> category id
   transactions: Transaction[] // the month being viewed
+  history: HistoryTxn[] // six months ending with the month being viewed, for the monthly chart
+  historyMonths: string[]
   month: string // YYYY-MM
   fetch: (month?: string) => Promise<void>
   turnOn: () => Promise<boolean>
@@ -137,6 +149,8 @@ export const useMoneyStore = create<MoneyState>((set, get) => {
   categories: [],
   rules: {},
   transactions: [],
+  history: [],
+  historyMonths: [],
   month: currentMonth(),
 
   fetch: async (month) => {
@@ -145,12 +159,14 @@ export const useMoneyStore = create<MoneyState>((set, get) => {
       const { supabase, userId } = await uid()
       if (!userId) { set({ loaded: true, loadError: true }); return }
       const { start, end } = monthBounds(m)
-      const [s, c, r, t, b] = await Promise.all([
+      const months = monthsEnding(m, HISTORY_MONTHS)
+      const [s, c, r, t, b, h] = await Promise.all([
         supabase.from('money_settings').select('consent_at, currency, monthly_income, capture_key_hint').eq('user_id', userId).maybeSingle(),
         supabase.from('money_categories').select('id, name, monthly_budget, sort_order').eq('user_id', userId).order('sort_order'),
         supabase.from('merchant_rules').select('merchant_key, category_id').eq('user_id', userId),
         supabase.from('transactions').select('*').eq('user_id', userId).gte('occurred_on', start).lte('occurred_on', end).order('occurred_on', { ascending: false }).order('created_at', { ascending: false }),
         supabase.from('bills').select(BILL_COLUMNS).eq('user_id', userId).eq('active', true).order('due_date'),
+        supabase.from('transactions').select('occurred_on, amount, kind, category_id').eq('user_id', userId).gte('occurred_on', `${months[0]}-01`).lte('occurred_on', end).limit(5000),
       ])
       if (s.error && MISSING.has(s.error.code ?? '')) {
         set({ loaded: true, loadError: false, missingTables: true, month: m })
@@ -168,6 +184,8 @@ export const useMoneyStore = create<MoneyState>((set, get) => {
         categories: (c.data as MoneyCategory[]) ?? [],
         rules,
         transactions: ((t.data as Transaction[]) ?? []).map((x) => ({ ...x, amount: Number(x.amount) })),
+        history: (h.data ?? []).map((x) => ({ ...(x as HistoryTxn), amount: Number(x.amount) })),
+        historyMonths: months,
         billsReady: !b.error,
         bills: b.error ? [] : (b.data ?? []).map((row) => toBill(row as Record<string, unknown>)),
       })
@@ -206,7 +224,7 @@ export const useMoneyStore = create<MoneyState>((set, get) => {
       // bills may not exist yet on an older database
       if (error && !(table === 'bills' && MISSING.has(error.code ?? ''))) return false
     }
-    set({ settings: null, categories: [], rules: {}, transactions: [], bills: [] })
+    set({ settings: null, categories: [], rules: {}, transactions: [], bills: [], history: [] })
     return true
   },
 
@@ -241,7 +259,7 @@ export const useMoneyStore = create<MoneyState>((set, get) => {
     let cat = category_id ?? null
     if (cat === null && kind !== 'income') {
       const names = Object.fromEntries(Object.entries(get().rules).map(([k, id]) => [k, get().categories.find((c) => c.id === id)?.name ?? '']))
-      const guess = guessCategory(clean, names)
+      const guess = guessCategory(clean, names, get().categories.map((c) => c.name))
       cat = get().categories.find((c) => c.name === guess)?.id ?? null
     }
     const { data, error } = await supabase
@@ -421,7 +439,7 @@ export const useMoneyStore = create<MoneyState>((set, get) => {
       }
       await supabase.from('transactions').insert(
         result.added.map((l) => {
-          const guess = guessCategory(l.description, names)
+          const guess = guessCategory(l.description, names, get().categories.map((c) => c.name))
           const billId = billFor(l)
           return {
             ...(billId ? { bill_id: billId } : {}),

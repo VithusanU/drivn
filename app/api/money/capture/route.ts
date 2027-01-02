@@ -48,7 +48,7 @@ export async function POST(req: Request) {
     const name = byId.get(r.category_id)
     if (name) ruleNames[r.merchant_key] = name
   }
-  const categoryName = guessCategory(merchant, ruleNames)
+  const categoryName = guessCategory(merchant, ruleNames, [...byName.keys()])
   const categoryId = categoryName ? byName.get(categoryName) ?? null : null
 
   // The phone's date, not the server's: Toronto evening is already tomorrow in UTC.
