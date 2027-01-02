@@ -36,3 +36,13 @@ export function toggleSectionList(current: string[] | null | undefined, id: Sect
   const on = enabledSections(current)
   return on.includes(id) ? on.filter((s) => s !== id) : enabledSections([...on, id])
 }
+
+/** The section a page belongs to, for its colour. Pages outside a section use Plan's. */
+export function sectionForPath(pathname: string | null | undefined): SectionId {
+  const p = pathname ?? '/'
+  if (p === '/money' || p.startsWith('/money/')) return 'money'
+  if (p === '/body' || p.startsWith('/body/')) return 'body'
+  if (p === '/food' || p.startsWith('/food/')) return 'food'
+  if (p === '/vision' || p.startsWith('/vision/')) return 'vision'
+  return 'plan'
+}

@@ -36,6 +36,12 @@ const config: Config = {
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
         'drivn-green': 'hsl(var(--drivn-green))',
+        section: {
+          DEFAULT: 'rgb(var(--section) / <alpha-value>)',
+          ink: 'rgb(var(--section-ink) / <alpha-value>)',
+          on: 'rgb(var(--section-on) / <alpha-value>)',
+          tint: 'rgb(var(--section-tint) / <alpha-value>)',
+        },
       },
       borderRadius: {
         lg: 'var(--radius)',

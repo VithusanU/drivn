@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
+import { sectionForPath } from '@/lib/sections'
 import { cn } from '@/lib/utils'
 import BottomNav from '@/components/layout/BottomNav'
 import SideNav from '@/components/layout/SideNav'
@@ -87,7 +88,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   }, [fetchTasks, fetchHabits, fetchTodayCompletions, fetchProfile, fetchStreak, fetchEvents, fetchPlan])
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="min-h-screen bg-background flex" data-section={sectionForPath(pathname)}>
       {/* Sidebar — fixed on screen, this div reserves its width in the flow.
           Width tracks SideNav's own collapsed state so content reflows into
           the freed space when the sidebar is collapsed. */}

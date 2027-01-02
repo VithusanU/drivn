@@ -31,24 +31,23 @@ export default function SectionTiles() {
           const body = (
             <>
               <div className="flex items-center gap-2">
-                <span className={cn('w-2 h-2 rounded-full', s.dot)} />
+                <span className="w-2 h-2 rounded-full bg-section" />
                 <span className="text-[13px] font-medium text-foreground">{s.name}</span>
               </div>
               <p className="mt-1.5 text-[11px] leading-snug text-muted-foreground/70">{s.promise}</p>
-              <p className={cn('mt-2 text-[10px] font-medium tracking-wide uppercase', s.href ? 'text-drivn-green/80' : 'text-muted-foreground/50')}>
+              <p className={cn('mt-2 text-[10px] font-medium tracking-wide uppercase', s.href ? 'text-section-ink' : 'text-muted-foreground/50')}>
                 {s.href ? 'Open' : 'Coming soon'}
               </p>
             </>
           )
           const cls = cn(
-            'snap-start flex-shrink-0 w-[150px] rounded-2xl border bg-card/60 backdrop-blur px-3.5 py-3',
-            s.ring,
-            s.href ? 'hover:bg-card transition-colors' : 'opacity-80'
+            'snap-start flex-shrink-0 w-[150px] rounded-2xl border border-section/25 bg-section-tint px-3.5 py-3',
+            s.href ? 'hover:brightness-105 transition' : 'opacity-80'
           )
           return s.href ? (
-            <Link key={s.id} href={s.href} className={cls}>{body}</Link>
+            <Link key={s.id} href={s.href} data-section={s.id} className={cls}>{body}</Link>
           ) : (
-            <div key={s.id} className={cls} aria-disabled="true">{body}</div>
+            <div key={s.id} data-section={s.id} className={cls} aria-disabled="true">{body}</div>
           )
         })}
       </div>

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { Home, Heart, User, ShieldCheck, Users, CalendarClock, ClipboardCheck, Wallet, MoreHorizontal, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { APP_VERSION } from '@/lib/version'
-import { enabledSections } from '@/lib/sections'
+import { enabledSections, sectionForPath } from '@/lib/sections'
 import ThemeToggle from './ThemeToggle'
 import { useUserStore } from '@/stores/userStore'
 
@@ -61,7 +61,7 @@ export default function BottomNav() {
   const itemClass = (active: boolean) => cn(
     'flex-1 min-w-0 flex flex-col items-center gap-1 px-1 py-2 touch-target',
     'transition-colors duration-150',
-    active ? 'text-primary' : 'text-muted-foreground'
+    active ? 'text-section-ink' : 'text-muted-foreground'
   )
 
   return (
@@ -116,7 +116,7 @@ export default function BottomNav() {
         {primary.map(({ href, label, icon: Icon }) => {
           const isActive = pathname === href
           return (
-            <Link key={href} href={href} className={itemClass(isActive)}>
+            <Link key={href} href={href} data-section={sectionForPath(href)} className={itemClass(isActive)}>
               <Icon className="w-5 h-5" strokeWidth={isActive ? 2 : 1.5} />
               <span className="text-[10px] font-medium truncate max-w-full">{label}</span>
             </Link>

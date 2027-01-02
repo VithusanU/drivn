@@ -62,6 +62,75 @@
   }
 }
 
+
+/* Section colours (the Bright theme). Each part of Drivn has its own
+   colour: Plan green, Money blue, Body rose, Food orange, Vision violet.
+   Anything inside data-section="…" picks up that section's colour through
+   the section, section-ink, section-on and section-tint classes. Pairs
+   meet 4.5:1: section-on on section, section-ink on section-tint. */
+@layer base {
+  :root, [data-section="plan"] {
+    --section: 21 128 61;
+    --section-ink: 22 101 52;
+    --section-on: 255 255 255;
+    --section-tint: 240 253 244;
+  }
+  [data-section="money"] {
+    --section: 29 78 216;
+    --section-ink: 30 64 175;
+    --section-on: 255 255 255;
+    --section-tint: 239 246 255;
+  }
+  [data-section="body"] {
+    --section: 190 18 60;
+    --section-ink: 159 18 57;
+    --section-on: 255 255 255;
+    --section-tint: 255 241 242;
+  }
+  [data-section="food"] {
+    --section: 194 65 12;
+    --section-ink: 154 52 18;
+    --section-on: 255 255 255;
+    --section-tint: 255 247 237;
+  }
+  [data-section="vision"] {
+    --section: 109 40 217;
+    --section-ink: 91 33 182;
+    --section-on: 255 255 255;
+    --section-tint: 245 243 255;
+  }
+  .dark, .dark [data-section="plan"] {
+    --section: 74 222 128;
+    --section-ink: 134 239 172;
+    --section-on: 11 11 15;
+    --section-tint: 29 53 41;
+  }
+  .dark [data-section="money"] {
+    --section: 96 165 250;
+    --section-ink: 147 197 253;
+    --section-on: 11 11 15;
+    --section-tint: 33 44 61;
+  }
+  .dark [data-section="body"] {
+    --section: 251 113 133;
+    --section-ink: 253 164 175;
+    --section-on: 11 11 15;
+    --section-tint: 58 36 42;
+  }
+  .dark [data-section="food"] {
+    --section: 251 146 60;
+    --section-ink: 253 186 116;
+    --section-on: 11 11 15;
+    --section-tint: 58 41 31;
+  }
+  .dark [data-section="vision"] {
+    --section: 167 139 250;
+    --section-ink: 196 181 253;
+    --section-on: 11 11 15;
+    --section-tint: 44 40 61;
+  }
+}
+
 @layer base {
   * {
     @apply border-border;

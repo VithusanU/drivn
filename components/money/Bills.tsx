@@ -42,7 +42,7 @@ function BillForm({ initial, onDone }: { initial?: Bill; onDone: () => void }) {
     else setError("Couldn't save the bill. Please try again.")
   }
 
-  const input = 'px-3 py-2 rounded-xl border border-border/50 bg-background text-[13px] outline-none focus:border-sky-400/40'
+  const input = 'px-3 py-2 rounded-xl border border-border/50 bg-background text-[13px] outline-none focus:border-section/40'
   return (
     <div className="mt-3 rounded-2xl border border-border/50 p-3 space-y-2">
       <div className="flex gap-2">
@@ -77,7 +77,7 @@ function BillForm({ initial, onDone }: { initial?: Bill; onDone: () => void }) {
       {error && <p className="text-[12px] text-destructive/80">{error}</p>}
       <div className="flex gap-2 justify-end">
         <button type="button" onClick={onDone} className="px-3 py-1.5 rounded-xl text-[12px] text-muted-foreground/70">Cancel</button>
-        <button type="button" onClick={submit} disabled={busy} className="px-3 py-1.5 rounded-xl text-[12px] font-medium bg-primary text-primary-foreground disabled:opacity-50">
+        <button type="button" onClick={submit} disabled={busy} className="px-3 py-1.5 rounded-xl text-[12px] font-medium bg-section text-section-on disabled:opacity-50">
           {busy ? 'Saving…' : initial ? 'Save bill' : 'Add bill'}
         </button>
       </div>
@@ -114,7 +114,7 @@ export default function Bills({ today: todayProp }: { today?: string }) {
   return (
     <section className="rounded-3xl p-5 bg-card/60 border border-border/60">
       <div className="flex items-center gap-2">
-        <CalendarClock className="w-4 h-4 text-sky-400" />
+        <CalendarClock className="w-4 h-4 text-section" />
         <h2 className="text-sm font-medium text-foreground flex-1">Bills</h2>
         {!adding && (
           <button type="button" onClick={() => { setAdding(true); setEditing(null) }} className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[12px] bg-secondary text-foreground/80">
@@ -153,7 +153,7 @@ export default function Bills({ today: todayProp }: { today?: string }) {
                     <>
                       <button type="button" disabled={busy === o.bill.id} aria-label={`Mark ${o.bill.name} paid`}
                         onClick={async () => { setBusy(o.bill.id); await markBillPaid(o.bill.id); setBusy(null) }}
-                        className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-sky-400/15 text-sky-300 disabled:opacity-50">
+                        className="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-section-tint text-section-ink disabled:opacity-50">
                         <Check className="w-3 h-3" /> Paid
                       </button>
                       <button type="button" aria-label={`Edit ${o.bill.name}`} onClick={() => { setEditing(editing === o.bill.id ? null : o.bill.id); setAdding(false) }} className="p-1 text-muted-foreground/40 hover:text-foreground/70">
