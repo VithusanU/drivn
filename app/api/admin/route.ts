@@ -18,11 +18,18 @@ async function requireAdmin() {
 export async function GET() {
   if (!(await requireAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const admin = createAdminClient()
-  const [spotify, beta] = await Promise.all([
+  // get_admin_metrics can only be called by the service role (migration 029),
+  // so the counts come from here rather than straight from the browser.
+  const [spotify, beta, metrics] = await Promise.all([
     admin.from('spotify_requests').select('*').order('created_at', { ascending: false }),
     admin.from('beta_requests').select('*').order('requested_at', { ascending: false }),
+    admin.rpc('get_admin_metrics'),
   ])
-  return NextResponse.json({ spotify: spotify.data ?? [], beta: beta.data ?? [] })
+  return NextResponse.json({
+    spotify: spotify.data ?? [],
+    beta: beta.data ?? [],
+    metrics: metrics.error ? null : metrics.data ?? null,
+  })
 }
 
 type Body =

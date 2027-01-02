@@ -57,14 +57,13 @@ export default function AdminPage() {
       return
     }
     setAuthorized(true)
-    await Promise.all([fetchRequests(), fetchMetrics()])
+    await fetchRequests()
     setLoading(false)
   }
 
-  const fetchMetrics = async () => {
-    const supabase = createClient()
-    const { data, error } = await supabase.rpc('get_admin_metrics')
-    if (error || !data) return
+  // Counts come back with the requests from /api/admin.
+  const applyMetrics = (data: Record<string, number> | null | undefined) => {
+    if (!data) return
 
     const tasksCreated = data.tasksCreated ?? 0
     const tasksCompleted = data.tasksCompleted ?? 0
@@ -88,6 +87,7 @@ export default function AdminPage() {
     const data = await res.json()
     setRequests((data.spotify as SpotifyRequest[]) ?? [])
     setBetaRequests((data.beta as BetaRequest[]) ?? [])
+    applyMetrics(data.metrics)
   }
 
   const updateStatus = async (id: string, status: 'approved' | 'denied') => {
