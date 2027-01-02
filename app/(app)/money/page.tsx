@@ -7,6 +7,8 @@ import { summarizeMonth } from '@/lib/money/budget'
 import { currentMonth, useMoneyStore, type Transaction } from '@/stores/moneyStore'
 import ApplePaySetup from '@/components/money/ApplePaySetup'
 import StatementImport from '@/components/money/StatementImport'
+import Bills from '@/components/money/Bills'
+import { billsLeftThisMonth, todayIn } from '@/lib/money/bills'
 
 const fmt = (n: number) => n.toLocaleString('en-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 2 })
 
@@ -113,7 +115,7 @@ function BudgetInput({ value, onSave, label }: { value: number | null; onSave: (
 }
 
 export default function MoneyPage() {
-  const { loaded, missingTables, settings, categories, transactions, month } = useMoneyStore()
+  const { loaded, loadError, missingTables, settings, categories, transactions, month, bills, billsReady } = useMoneyStore()
   const fetchMoney = useMoneyStore((s) => s.fetch)
   const setCategory = useMoneyStore((s) => s.setCategory)
   const removeTransaction = useMoneyStore((s) => s.removeTransaction)
@@ -131,8 +133,20 @@ export default function MoneyPage() {
     [transactions, categories, settings?.monthly_income]
   )
   const catName = (id: string | null) => categories.find((c) => c.id === id)?.name ?? 'Not sorted'
+  const today = todayIn(typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : null)
+  const billsLeft = useMemo(() => billsLeftThisMonth(bills, today), [bills, today])
 
   if (!loaded) return <div className="px-4 pt-6"><div className="h-40 rounded-3xl bg-card/40 border border-border/40 animate-pulse" /></div>
+
+  if (loadError) {
+    return (
+      <div className="px-4 pt-6 pb-28">
+        <h1 className="text-[22px] font-medium text-foreground">Money</h1>
+        <p className="mt-3 text-[13px] text-muted-foreground">Money couldn&apos;t load. Check your connection and try again.</p>
+        <button type="button" onClick={() => fetchMoney(month)} className="mt-3 px-3 py-1.5 rounded-xl text-[12px] bg-secondary text-foreground/80">Try again</button>
+      </div>
+    )
+  }
 
   if (missingTables) {
     return (
@@ -169,11 +183,19 @@ export default function MoneyPage() {
             <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Left this month</p>
             <p className={cn('mt-1 text-[32px] font-semibold tabular-nums', summary.left < 0 ? 'text-destructive' : 'text-foreground')}>{fmt(summary.left)}</p>
             <p className="text-[12px] text-muted-foreground">{fmt(summary.spent)} spent of {fmt(summary.income)} income</p>
+            {thisMonth && billsLeft.count > 0 && (
+              <p className={cn('mt-1 text-[12px]', summary.left - billsLeft.total < 0 ? 'text-destructive' : 'text-foreground/75')}>
+                {fmt(summary.left - billsLeft.total)} after {billsLeft.count === 1 ? 'the bill' : `the ${billsLeft.count} bills`} still due this month ({fmt(billsLeft.total)})
+              </p>
+            )}
           </>
         ) : (
           <>
             <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Spent this month</p>
             <p className="mt-1 text-[32px] font-semibold tabular-nums text-foreground">{fmt(summary.spent)}</p>
+            {thisMonth && billsLeft.count > 0 && (
+              <p className="mt-1 text-[12px] text-foreground/75">{fmt(billsLeft.total)} in bills still due this month. Add your income to see what&apos;s left after them.</p>
+            )}
           </>
         )}
         <div className="mt-3 flex items-center gap-2 text-[12px] text-muted-foreground">
@@ -183,6 +205,8 @@ export default function MoneyPage() {
       </section>
 
       {thisMonth && <QuickAdd />}
+
+      {thisMonth && billsReady && <Bills today={today} />}
 
       {/* Budgets */}
       <section className="rounded-3xl p-5 bg-card/60 border border-border/60">
