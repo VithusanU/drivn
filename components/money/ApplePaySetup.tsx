@@ -48,7 +48,7 @@ export default function ApplePaySetup() {
   return (
     <section className="rounded-3xl p-5 bg-card/60 border border-border/60">
       <div className="flex items-center gap-2">
-        <KeyRound className="w-4 h-4 text-sky-400" />
+        <KeyRound className="w-4 h-4 text-section" />
         <h2 className="text-sm font-medium text-foreground">Log Apple Pay purchases as you pay</h2>
       </div>
       <p className="mt-1 text-[12px] text-muted-foreground/70">
@@ -56,7 +56,7 @@ export default function ApplePaySetup() {
       </p>
 
       {key ? (
-        <div className="mt-3 rounded-2xl border border-sky-400/30 bg-sky-400/5 p-3">
+        <div className="mt-3 rounded-2xl border border-section/30 bg-section-tint/60 p-3">
           <p className="text-[12px] text-foreground/80">Your key. Copy it now, it won&apos;t be shown again.</p>
           <div className="mt-2 flex items-center gap-2">
             <code className="flex-1 truncate text-[11px] font-mono text-foreground/70">{key}</code>
@@ -86,7 +86,7 @@ export default function ApplePaySetup() {
 
       {error && <p className="mt-2 text-[11px] text-destructive/80">{error}</p>}
       <div className="mt-3 flex gap-2">
-        <button type="button" onClick={makeKey} disabled={busy} className="px-3 py-1.5 rounded-xl text-[12px] font-medium bg-primary text-primary-foreground disabled:opacity-50">
+        <button type="button" onClick={makeKey} disabled={busy} className="px-3 py-1.5 rounded-xl text-[12px] font-medium bg-section text-section-on disabled:opacity-50">
           {hint || key ? 'Make a new key' : 'Make my key'}
         </button>
         {(hint || key) && (

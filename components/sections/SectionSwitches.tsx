@@ -28,6 +28,7 @@ export default function SectionSwitches() {
               aria-checked={isOn}
               disabled={locked}
               onClick={() => toggleSection(s.id)}
+              data-section={s.id}
               className={cn(
                 'w-full flex items-center justify-between px-4 py-3.5 text-sm text-foreground/65',
                 'hover:bg-secondary/50 transition-colors',
@@ -36,11 +37,11 @@ export default function SectionSwitches() {
               )}
             >
               <div className="flex items-center gap-3 min-w-0">
-                <span className={cn('w-2 h-2 rounded-full flex-shrink-0', s.dot)} />
+                <span className="w-2 h-2 rounded-full flex-shrink-0 bg-section" />
                 <span>{s.name}</span>
                 {!s.href && <span className="text-[11px] text-muted-foreground/45">Coming soon</span>}
               </div>
-              <span className={cn('text-xs font-medium', isOn ? 'text-primary' : 'text-muted-foreground/50')}>
+              <span className={cn('text-xs font-medium', isOn ? 'text-section-ink' : 'text-muted-foreground/50')}>
                 {locked ? 'Always on' : isOn ? 'On' : 'Off'}
               </span>
             </button>

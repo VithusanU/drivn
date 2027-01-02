@@ -31,8 +31,8 @@ function TurnOn() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
   return (
-    <div className="rounded-3xl p-6 bg-card/60 border border-sky-400/25">
-      <Wallet className="w-6 h-6 text-sky-400" />
+    <div className="rounded-3xl p-6 bg-card/60 border border-section/25">
+      <Wallet className="w-6 h-6 text-section" />
       <h2 className="mt-3 text-lg font-medium text-foreground">Money</h2>
       <p className="mt-1 text-[13px] text-muted-foreground">
         Log each purchase as you pay, check it against your monthly statement, and see what&apos;s left of your budget on any day.
@@ -48,7 +48,7 @@ function TurnOn() {
         type="button"
         disabled={busy}
         onClick={async () => { setBusy(true); setError(!(await turnOn())); setBusy(false) }}
-        className="mt-5 px-4 py-2 rounded-xl text-[13px] font-medium bg-primary text-primary-foreground disabled:opacity-50"
+        className="mt-5 px-4 py-2 rounded-xl text-[13px] font-medium bg-section text-section-on disabled:opacity-50"
       >
         {busy ? 'Turning on…' : 'I agree, turn Money on'}
       </button>
@@ -78,23 +78,23 @@ function QuickAdd() {
       <div className="flex gap-1 mb-3">
         {(['spend', 'refund', 'income'] as const).map((k) => (
           <button key={k} type="button" onClick={() => setKind(k)}
-            className={cn('px-2.5 py-1 rounded-lg text-[11px] font-medium', kind === k ? 'bg-sky-400/15 text-sky-300' : 'text-muted-foreground/60 hover:text-muted-foreground')}>
+            className={cn('px-2.5 py-1 rounded-lg text-[11px] font-medium', kind === k ? 'bg-section-tint text-section-ink' : 'text-muted-foreground/60 hover:text-muted-foreground')}>
             {k === 'spend' ? 'Spent' : k === 'refund' ? 'Refund' : 'Income'}
           </button>
         ))}
       </div>
       <div className="flex gap-2">
         <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="$0.00" aria-label="Amount"
-          className="w-24 px-3 py-2 rounded-xl border border-border/50 bg-background text-[13px] outline-none focus:border-sky-400/40" />
+          className="w-24 px-3 py-2 rounded-xl border border-border/50 bg-background text-[13px] outline-none focus:border-section/40" />
         <input value={merchant} onChange={(e) => setMerchant(e.target.value)} placeholder={kind === 'income' ? 'From' : 'Where'} aria-label="Merchant"
           onKeyDown={(e) => { if (e.key === 'Enter') submit() }}
-          className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-border/50 bg-background text-[13px] outline-none focus:border-sky-400/40" />
+          className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-border/50 bg-background text-[13px] outline-none focus:border-section/40" />
       </div>
       <div className="mt-2 flex items-center gap-2">
         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Date"
           className="px-3 py-1.5 rounded-xl border border-border/50 bg-background text-[12px] text-foreground/70 outline-none" />
         <button type="button" onClick={submit} disabled={busy}
-          className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-medium bg-primary text-primary-foreground disabled:opacity-50">
+          className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-medium bg-section text-section-on disabled:opacity-50">
           <Plus className="w-3.5 h-3.5" /> Add
         </button>
       </div>
@@ -113,7 +113,7 @@ function BudgetInput({ value, onSave, label }: { value: number | null; onSave: (
         const n = t === '' ? null : Number(t)
         if (n === null || (Number.isFinite(n) && n >= 0)) onSave(n)
       }}
-      className="w-20 px-2 py-1 rounded-lg border border-border/40 bg-background text-[12px] text-right outline-none focus:border-sky-400/40" />
+      className="w-20 px-2 py-1 rounded-lg border border-border/40 bg-background text-[12px] text-right outline-none focus:border-section/40" />
   )
 }
 
@@ -190,7 +190,7 @@ export default function MoneyPage() {
       </div>
 
       {/* Where the month stands */}
-      <section className="rounded-3xl p-5 bg-card/60 border border-sky-400/25">
+      <section className="rounded-3xl p-5 bg-section-tint border border-section/25">
         {summary.left !== null ? (
           <>
             <p className="text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Left this month</p>

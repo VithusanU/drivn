@@ -31,7 +31,7 @@ export default function StatementImport() {
   return (
     <section className="rounded-3xl p-5 bg-card/60 border border-border/60">
       <div className="flex items-center gap-2">
-        <FileUp className="w-4 h-4 text-sky-400" />
+        <FileUp className="w-4 h-4 text-section" />
         <h2 className="text-sm font-medium text-foreground">Check against your statement</h2>
       </div>
       <p className="mt-1 text-[12px] text-muted-foreground/70">

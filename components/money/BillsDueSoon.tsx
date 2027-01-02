@@ -29,9 +29,9 @@ export default function BillsDueSoon({ today: todayProp }: { today?: string }) {
   if (!moneyOn || !settings?.consent_at || soon.length === 0) return null
 
   return (
-    <section aria-label="Bills due soon" className="mb-4 rounded-2xl border border-sky-400/25 bg-card/60 px-3.5 py-3">
+    <section aria-label="Bills due soon" data-section="money" className="mb-4 rounded-2xl border border-section/25 bg-card/60 px-3.5 py-3">
       <div className="flex items-center gap-2">
-        <CalendarClock className="w-3.5 h-3.5 text-sky-400" />
+        <CalendarClock className="w-3.5 h-3.5 text-section" />
         <p className="flex-1 text-[10px] font-medium tracking-[0.12em] uppercase text-muted-foreground">Bills to pay</p>
         <Link href="/money" className="text-[11px] text-muted-foreground/60 hover:text-foreground/80">Money</Link>
       </div>
@@ -45,7 +45,7 @@ export default function BillsDueSoon({ today: todayProp }: { today?: string }) {
             <span className="tabular-nums text-foreground/85">{fmt(o.bill.amount)}</span>
             {!o.bill.autopay && (
               <button type="button" aria-label={`Mark ${o.bill.name} paid`} onClick={() => markBillPaid(o.bill.id)}
-                className="px-2 py-0.5 rounded-lg text-[11px] font-medium bg-sky-400/15 text-sky-300">Paid</button>
+                className="px-2 py-0.5 rounded-lg text-[11px] font-medium bg-section-tint text-section-ink">Paid</button>
             )}
           </li>
         ))}

@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.13.1'
+export const APP_VERSION = '0.13.2'
 
 export interface ChangelogEntry {
   version: string
@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 }
 
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '0.13.2',
+    date: 'Jan 2027',
+    changes: [
+      'Each section has its own colour, light and dark: Plan green, Money blue, Body rose, Food orange, Vision violet',
+      'The menu shows each tab in its section’s colour, and Money’s buttons and cards are blue',
+    ],
+  },
   {
     version: '0.13.1',
     date: 'Jan 2027',

@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Home, Heart, User, ShieldCheck, Users, ChevronLeft, ChevronRight, CalendarClock, ClipboardCheck, Wallet } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { enabledSections } from '@/lib/sections'
+import { enabledSections, sectionForPath } from '@/lib/sections'
 import ThemeToggle from './ThemeToggle'
 import { useUserStore } from '@/stores/userStore'
 import { useUIStore, readStoredSidebarCollapsed } from '@/stores/uiStore'
@@ -94,12 +94,13 @@ export default function SideNav() {
             <Link
               key={href}
               href={href}
+              data-section={sectionForPath(href)}
               title={collapsed ? label : undefined}
               className={cn(
                 'flex items-center gap-3 py-2.5 rounded-xl text-sm font-medium transition-colors',
                 collapsed ? 'justify-center px-0' : 'px-3',
                 isActive
-                  ? 'bg-primary/10 text-primary'
+                  ? 'bg-section/10 text-section-ink'
                   : 'text-muted-foreground hover:text-foreground hover:bg-secondary'
               )}
             >
